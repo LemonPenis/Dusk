@@ -1,0 +1,126 @@
+<DrawingImage xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+  <DrawingImage.Drawing>
+    <DrawingGroup ClipGeometry="M0 0H640V360H0Z">
+      <!-- Atlas · light edition -->
+      <GeometryDrawing Geometry="M0 0h640v360h-640Z" Brush="#FFFFFF"/>
+      <GeometryDrawing Geometry="M0 0h640v44h-640Z" Brush="#E9EEF6"/>
+      <GeometryDrawing Geometry="M0 43h640v1h-640Z" Brush="#D7DFEA"/>
+      <GeometryDrawing Brush="#98A9BE"><GeometryDrawing.Geometry><EllipseGeometry Center="22 21" RadiusX="4.5" RadiusY="4.5"/></GeometryDrawing.Geometry></GeometryDrawing>
+      <GeometryDrawing Brush="#B9C7D9"><GeometryDrawing.Geometry><EllipseGeometry Center="37 21" RadiusX="4.5" RadiusY="4.5"/></GeometryDrawing.Geometry></GeometryDrawing>
+      <GeometryDrawing Brush="#A8B9CE"><GeometryDrawing.Geometry><EllipseGeometry Center="52 21" RadiusX="4.5" RadiusY="4.5"/></GeometryDrawing.Geometry></GeometryDrawing>
+      <GeometryDrawing Geometry="M86 14L79 21L86 28 M103 14L110 21L103 28"><GeometryDrawing.Pen><Pen Brush="#8C9FB8" Thickness="3" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+      <GeometryDrawing Geometry="M147 9h336q12 0 12 12v0q0 12 -12 12h-336q-12 0 -12 -12v-0q0 -12 12 -12Z" Brush="#FFFFFF"/>
+      <GeometryDrawing Geometry="M158 25L154 21M156 18A5 5 0 1 1 146 18A5 5 0 1 1 156 18"><GeometryDrawing.Pen><Pen Brush="#8497AE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+      <GeometryDrawing Geometry="M171 18h144q3 0 3 3v0q0 3 -3 3h-144q-3 0 -3 -3v-0q0 -3 3 -3Z" Brush="#BCC8D7"/>
+      <GeometryDrawing Geometry="M573 14V28M566 21H580 M603 15H622 M603 21H622 M603 27H622"><GeometryDrawing.Pen><Pen Brush="#7289A2" Thickness="2.5" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+      <!-- Guide navigation -->
+      <GeometryDrawing Geometry="M0 44h143v316h-143Z" Brush="#F5F8FD"/>
+      <GeometryDrawing Geometry="M143 44h1v316h-1Z" Brush="#E1E8F1"/>
+      <GeometryDrawing Geometry="M17 84L32 60L39 71L43 66L54 84ZM31 88H56L51 92H24Z" Brush="#3F76DC"/>
+      <GeometryDrawing Geometry="M17 84L32 60L35 65L23 84Z" Brush="#75C6DE"/>
+      <GeometryDrawing Geometry="M66 69h51q4 0 4 4v5q0 4 -4 4h-51q-4 0 -4 -4v-5q0 -4 4 -4Z" Brush="#304464"/>
+      <GeometryDrawing Geometry="M18 145h107q6 0 6 6v19q0 6 -6 6h-107q-6 0 -6 -6v-19q0 -6 6 -6Z" Brush="#DFEDFF"/>
+      <GeometryDrawing Geometry="M2 146h0q2 0 2 2v25q0 2 -2 2h-0q-2 0 -2 -2v-25q0 -2 2 -2Z" Brush="#4774D9"/>
+      <GeometryDrawing Geometry="M27 113h7q3 0 3 3v7q0 3 -3 3h-7q-3 0 -3 -3v-7q0 -3 3 -3Z" Brush="#CFD9E7"/>
+      <GeometryDrawing Geometry="M28 116h5q1 0 1 1v5q0 1 -1 1h-5q-1 0 -1 -1v-5q0 -1 1 -1Z" Brush="#F4F8FD"/>
+      <GeometryDrawing Geometry="M52 115h60q4 0 4 4v1q0 4 -4 4h-60q-4 0 -4 -4v-1q0 -4 4 -4Z" Brush="#99ABBF"/>
+      <GeometryDrawing Geometry="M31 152l8 8 -8 8 -8 -8Z" Brush="#3C74D9"/>
+      <GeometryDrawing Geometry="M52 155h68q4 0 4 4v1q0 4 -4 4h-68q-4 0 -4 -4v-1q0 -4 4 -4Z" Brush="#3C74D9"/>
+      <GeometryDrawing Geometry="M27 193h7q3 0 3 3v7q0 3 -3 3h-7q-3 0 -3 -3v-7q0 -3 3 -3Z" Brush="#CFD9E7"/>
+      <GeometryDrawing Geometry="M28 196h5q1 0 1 1v5q0 1 -1 1h-5q-1 0 -1 -1v-5q0 -1 1 -1Z" Brush="#F4F8FD"/>
+      <GeometryDrawing Geometry="M52 195h48q4 0 4 4v1q0 4 -4 4h-48q-4 0 -4 -4v-1q0 -4 4 -4Z" Brush="#99ABBF"/>
+      <GeometryDrawing Geometry="M27 233h7q3 0 3 3v7q0 3 -3 3h-7q-3 0 -3 -3v-7q0 -3 3 -3Z" Brush="#CFD9E7"/>
+      <GeometryDrawing Geometry="M28 236h5q1 0 1 1v5q0 1 -1 1h-5q-1 0 -1 -1v-5q0 -1 1 -1Z" Brush="#F4F8FD"/>
+      <GeometryDrawing Geometry="M52 235h58q4 0 4 4v1q0 4 -4 4h-58q-4 0 -4 -4v-1q0 -4 4 -4Z" Brush="#99ABBF"/>
+      <GeometryDrawing Geometry="M27 273h7q3 0 3 3v7q0 3 -3 3h-7q-3 0 -3 -3v-7q0 -3 3 -3Z" Brush="#CFD9E7"/>
+      <GeometryDrawing Geometry="M28 276h5q1 0 1 1v5q0 1 -1 1h-5q-1 0 -1 -1v-5q0 -1 1 -1Z" Brush="#F4F8FD"/>
+      <GeometryDrawing Geometry="M52 275h65q4 0 4 4v1q0 4 -4 4h-65q-4 0 -4 -4v-1q0 -4 4 -4Z" Brush="#99ABBF"/>
+      <GeometryDrawing Geometry="M27 313h7q3 0 3 3v7q0 3 -3 3h-7q-3 0 -3 -3v-7q0 -3 3 -3Z" Brush="#CFD9E7"/>
+      <GeometryDrawing Geometry="M28 316h5q1 0 1 1v5q0 1 -1 1h-5q-1 0 -1 -1v-5q0 -1 1 -1Z" Brush="#F4F8FD"/>
+      <GeometryDrawing Geometry="M52 315h37q4 0 4 4v1q0 4 -4 4h-37q-4 0 -4 -4v-1q0 -4 4 -4Z" Brush="#99ABBF"/>
+      <!-- Map heading and controls -->
+      <GeometryDrawing Geometry="M179 66h177q4 0 4 4v12q0 4 -4 4h-177q-4 0 -4 -4v-12q0 -4 4 -4Z" Brush="#263451"/>
+      <GeometryDrawing Geometry="M383 69h44q7 0 7 7v1q0 7 -7 7h-44q-7 0 -7 -7v-1q0 -7 7 -7Z" Brush="#E8F1FD"/>
+      <GeometryDrawing Geometry="M387 74h35q2 0 2 2v1q0 2 -2 2h-35q-2 0 -2 -2v-1q0 -2 2 -2Z" Brush="#6B8FDB"/>
+      <GeometryDrawing Geometry="M593 66H609V87L601 81L593 87Z" Brush="#7793B7"/>
+      <GeometryDrawing Geometry="M178 100h69q3 0 3 3v0q0 3 -3 3h-69q-3 0 -3 -3v-0q0 -3 3 -3Z" Brush="#95ACC4"/>
+      <GeometryDrawing Geometry="M266 100h49q3 0 3 3v0q0 3 -3 3h-49q-3 0 -3 -3v-0q0 -3 3 -3Z" Brush="#C3CEDB"/>
+      <GeometryDrawing Geometry="M334 100h36q3 0 3 3v0q0 3 -3 3h-36q-3 0 -3 -3v-0q0 -3 3 -3Z" Brush="#C3CEDB"/>
+      <!-- Route across the northern lake -->
+      <DrawingGroup ClipGeometry="M188 123H598Q610 123 610 135V243Q610 255 598 255H188Q176 255 176 243V135Q176 123 188 123Z">
+        <GeometryDrawing Geometry="M176 123h434v132h-434Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0.1,0" EndPoint="1,1"><GradientStop Color="#D7EBDD" Offset="0.000"/><GradientStop Color="#CBEACD" Offset="1.000"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+        <GeometryDrawing Geometry="M152 125L219 117Q278 136 267 181T168 229ZM307 101C279 156 298 191 345 172S455 164 452 110Z M425 282Q451 216 516 232T624 167V278Z" Brush="#B4DDB9"/>
+        <GeometryDrawing Geometry="M113 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M151 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M189 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M227 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M265 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M303 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M341 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M379 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M417 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M455 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M493 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M531 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M569 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M607 114q-21 46 36 76t27 80"><GeometryDrawing.Pen><Pen Brush="#8EB5CFAE" Thickness="2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M172 205 C244 186 223 154 306 197Q351 218 381 193Q423 162 391 116H423Q430 155 457 168Q474 186 433 205Q389 222 404 263H321Q357 227 300 216Q266 206 252 196Q239 190 175 213Z" Brush="#85C5DE"/>
+        <GeometryDrawing Geometry="M396 247Q378 232 404 218C434 196 481 191 515 201C548 215 554 207 581 178Q593 160 626 155L624 168Q600 171 579 198Q559 226 513 209Q474 196 427 215Q403 224 411 245Z" Brush="#85C5DE"/>
+        <GeometryDrawing Geometry="M156 137Q238 210 299 159T453 177T650 135 M207 277Q258 203 342 226T551 111 M289 108Q298 180 371 191T524 219T610 283"><GeometryDrawing.Pen><Pen Brush="#EBF9F5DC" Thickness="5" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M177 168l9 -14 9 14Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M181.5 161l4.5 -7 4.5 7Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M273.6 229l8.4 -12.9 8.4 12.9Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M277.8 222.5l4.2 -6.5 4.2 6.5Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M252.7 231l10.3 -16 10.3 16Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M257.8 223l5.2 -8 5.2 8Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M235.1 138l8.9 -13.8 8.9 13.8Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M239.6 131.1l4.4 -6.9 4.4 6.9Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M312.5 148l9.5 -14.7 9.5 14.7Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M317.2 140.6l4.8 -7.4 4.8 7.4Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M467.9 244l8.1 -12.6 8.1 12.6Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M471.9 237.7l4.1 -6.3 4.1 6.3Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M513.2 232l9.8 -15.2 9.8 15.2Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M518.1 224.4l4.9 -7.6 4.9 7.6Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M561.5 203l8.5 -13.1 8.5 13.1Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M565.8 196.4l4.2 -6.6 4.2 6.6Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M569.5 176l11.5 -17.8 11.5 17.8Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M575.3 167.1l5.7 -8.9 5.7 8.9Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M455 147l12 -18.6 12 18.6Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M461 137.7l6 -9.3 6 9.3Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M331.6 156l11.4 -17.7 11.4 17.7Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M337.3 147.2l5.7 -8.8 5.7 8.8Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M201 135l10 -15.5 10 15.5Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M206 127.3l5 -7.7 5 7.7Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M236.4 152l10.6 -16.4 10.6 16.4Z" Brush="#66AB87"/>
+        <GeometryDrawing Geometry="M241.7 143.8l5.3 -8.2 5.3 8.2Z" Brush="#F6FFFA"/>
+        <GeometryDrawing Geometry="M219 221C251 223 274 161 311 178Q361 203 391 197T455 176C491 148 506 203 552 154"><GeometryDrawing.Pen><Pen Brush="#FAFFF5" Thickness="8" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Geometry="M219 221C251 223 274 161 311 178Q361 203 391 197T455 176C491 148 506 203 552 154"><GeometryDrawing.Pen><Pen Brush="#395FD4" Thickness="5.5" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"><Pen.DashStyle><DashStyle Dashes="1.7 1.5"/></Pen.DashStyle></Pen></GeometryDrawing.Pen></GeometryDrawing>
+        <GeometryDrawing Brush="#FFFFFF"><GeometryDrawing.Geometry><EllipseGeometry Center="219 221" RadiusX="10" RadiusY="10"/></GeometryDrawing.Geometry></GeometryDrawing>
+        <GeometryDrawing Brush="#3868CD"><GeometryDrawing.Geometry><EllipseGeometry Center="219 221" RadiusX="7" RadiusY="7"/></GeometryDrawing.Geometry></GeometryDrawing>
+        <GeometryDrawing Brush="#F5F9FF"><GeometryDrawing.Geometry><EllipseGeometry Center="219 221" RadiusX="3" RadiusY="3"/></GeometryDrawing.Geometry></GeometryDrawing>
+        <GeometryDrawing Brush="#FFFFFF"><GeometryDrawing.Geometry><EllipseGeometry Center="311 178" RadiusX="10" RadiusY="10"/></GeometryDrawing.Geometry></GeometryDrawing>
+        <GeometryDrawing Brush="#3868CD"><GeometryDrawing.Geometry><EllipseGeometry Center="311 178" RadiusX="7" RadiusY="7"/></GeometryDrawing.Geometry></GeometryDrawing>
+        <GeometryDrawing Brush="#F5F9FF"><GeometryDrawing.Geometry><EllipseGeometry Center="311 178" RadiusX="3" RadiusY="3"/></GeometryDrawing.Geometry></GeometryDrawing>
+        <GeometryDrawing Brush="#FFFFFF"><GeometryDrawing.Geometry><EllipseGeometry Center="391 197" RadiusX="10" RadiusY="10"/></GeometryDrawing.Geometry></GeometryDrawing>
+        <GeometryDrawing Brush="#3868CD"><GeometryDrawing.Geometry><EllipseGeometry Center="391 197" RadiusX="7" RadiusY="7"/></GeometryDrawing.Geometry></GeometryDrawing>
+        <GeometryDrawing Brush="#F5F9FF"><GeometryDrawing.Geometry><EllipseGeometry Center="391 197" RadiusX="3" RadiusY="3"/></GeometryDrawing.Geometry></GeometryDrawing>
+        <GeometryDrawing Brush="#FFFFFF"><GeometryDrawing.Geometry><EllipseGeometry Center="455 176" RadiusX="10" RadiusY="10"/></GeometryDrawing.Geometry></GeometryDrawing>
+        <GeometryDrawing Brush="#3868CD"><GeometryDrawing.Geometry><EllipseGeometry Center="455 176" RadiusX="7" RadiusY="7"/></GeometryDrawing.Geometry></GeometryDrawing>
+        <GeometryDrawing Brush="#F5F9FF"><GeometryDrawing.Geometry><EllipseGeometry Center="455 176" RadiusX="3" RadiusY="3"/></GeometryDrawing.Geometry></GeometryDrawing>
+        <GeometryDrawing Geometry="M552 174C546 163 536 155 536 145A16 16 0 0 1 568 145Q568 157 552 174Z" Brush="#F5694C"/>
+        <GeometryDrawing Brush="#FFFBF3"><GeometryDrawing.Geometry><EllipseGeometry Center="552 145" RadiusX="6" RadiusY="6"/></GeometryDrawing.Geometry></GeometryDrawing>
+      </DrawingGroup>
+      <!-- Two checkpoints -->
+      <GeometryDrawing Brush="#DCEAFF"><GeometryDrawing.Geometry><EllipseGeometry Center="188 286" RadiusX="11" RadiusY="11"/></GeometryDrawing.Geometry></GeometryDrawing>
+      <GeometryDrawing Geometry="M183 285l4 4 7 -7"><GeometryDrawing.Pen><Pen Brush="#5277C5" Thickness="3" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+      <GeometryDrawing Geometry="M217 277h117q4 0 4 4v1q0 4 -4 4h-117q-4 0 -4 -4v-1q0 -4 4 -4Z" Brush="#526988"/>
+      <GeometryDrawing Geometry="M216 294h315q3 0 3 3v0q0 3 -3 3h-315q-3 0 -3 -3v-0q0 -3 3 -3Z" Brush="#B9C6D7"/>
+      <GeometryDrawing Geometry="M546 294h36q3 0 3 3v0q0 3 -3 3h-36q-3 0 -3 -3v-0q0 -3 3 -3Z" Brush="#CFD8E5"/>
+      <GeometryDrawing Brush="#E5EDF7"><GeometryDrawing.Geometry><EllipseGeometry Center="188 330" RadiusX="11" RadiusY="11"/></GeometryDrawing.Geometry></GeometryDrawing>
+      <GeometryDrawing Geometry="M183 329l4 4 7 -7"><GeometryDrawing.Pen><Pen Brush="#5277C5" Thickness="3" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+      <GeometryDrawing Geometry="M217 321h78q4 0 4 4v1q0 4 -4 4h-78q-4 0 -4 -4v-1q0 -4 4 -4Z" Brush="#526988"/>
+      <GeometryDrawing Geometry="M216 338h249q3 0 3 3v0q0 3 -3 3h-249q-3 0 -3 -3v-0q0 -3 3 -3Z" Brush="#B9C6D7"/>
+      <GeometryDrawing Geometry="M480 338h36q3 0 3 3v0q0 3 -3 3h-36q-3 0 -3 -3v-0q0 -3 3 -3Z" Brush="#CFD8E5"/>
+    </DrawingGroup>
+  </DrawingImage.Drawing>
+</DrawingImage>

@@ -21,7 +21,7 @@
 <ScrollViewer Grid.Row="1" Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
 <Grid Margin="24,19,24,0">
 <StackPanel Name="EffectPage">
- <Border CornerRadius="16" BorderBrush="#39394C" BorderThickness="1" Height="246">
+ <Border CornerRadius="16" BorderBrush="#39394C" BorderThickness="1" Height="227">
   <Border.Background>
    <RadialGradientBrush Center="0.22,0.52" GradientOrigin="0.22,0.52" RadiusX="0.64" RadiusY="0.92">
     <GradientStop Color="#464267" Offset="0"/><GradientStop Color="#252639" Offset="0.55"/><GradientStop Color="#1C1D29" Offset="1"/>
@@ -29,21 +29,21 @@
   </Border.Background>
   <Grid Margin="18,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="30"/><ColumnDefinition Width="210"/></Grid.ColumnDefinitions>
-    <Viewbox Margin="0,20" Stretch="Uniform" StretchDirection="Both">
+    <Viewbox Margin="0,13" Stretch="Uniform" StretchDirection="Both">
       <StackPanel Orientation="Horizontal" Name="Scene">
-        <StackPanel Margin="5,0">
+        <StackPanel Margin="5,0" VerticalAlignment="Center">
  <Border Background="#0D0F17" BorderThickness="1" BorderBrush="#636478" CornerRadius="5" Padding="4">
    <Grid><Image Name="GameArt" Width="256" Height="144"/></Grid>
  </Border>
  <Rectangle Width="20" Height="10" Fill="#363849"/><Border Width="68" Height="3" Background="#666878" CornerRadius="2"/>
  <TextBlock Text="主屏  ·  游戏" HorizontalAlignment="Center" Style="{StaticResource Hint}" Margin="0,9,0,0" FontSize="13"/>
  </StackPanel>
-        <StackPanel Margin="5,0">
+        <StackPanel Margin="5,0" VerticalAlignment="Center">
  <Border Background="#0D0F17" BorderThickness="1" BorderBrush="#636478" CornerRadius="5" Padding="4">
-   <Grid><Image Name="GuideArt" Width="256" Height="144"/><Image Name="ShadeImage" Width="256" Height="144"/></Grid>
+   <Grid Name="Guide" Width="256" Height="144" Background="Transparent" ClipToBounds="True"><Image Name="GuideArt" Stretch="UniformToFill"/><Image Name="ShadeImage" Stretch="Fill"/></Grid>
  </Border>
  <Rectangle Width="20" Height="10" Fill="#363849"/><Border Width="68" Height="3" Background="#666878" CornerRadius="2"/>
- <TextBlock Text="副屏  ·  示例" HorizontalAlignment="Center" Style="{StaticResource Hint}" Margin="0,9,0,0" FontSize="13"/>
+ <TextBlock Name="PreviewNote" Text="副屏  ·  示例" HorizontalAlignment="Center" Style="{StaticResource Hint}" Margin="0,9,0,0" FontSize="13"/>
  </StackPanel>
       </StackPanel>
     </Viewbox>
@@ -61,34 +61,146 @@
     </StackPanel>
   </Grid>
  </Border>
- <Grid Margin="0,16,0,0">
-  <Grid.ColumnDefinitions><ColumnDefinition Width="1.62*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-  <Border Style="{StaticResource Card}">
-   <StackPanel>
-    <Grid><TextBlock Style="{StaticResource Title}" Text="遮光方式"/><Button Name="ResetEffect" HorizontalAlignment="Right" Style="{StaticResource Simple}" Content="恢复默认"/></Grid>
-    <UniformGrid Columns="3" Margin="-4,15,-4,4">
+ <DockPanel Margin="3,12,0,12" Height="36">
+   <TextBlock Text="氛围预设" FontWeight="SemiBold" Margin="0,0,15,0"/>
+   <Button DockPanel.Dock="Right" Name="MyPresets" Margin="10,0,0,0" Width="126" FontSize="13" Foreground="#D3C5FF" Padding="7,6" ToolTip="保存当前设置或管理自定义预设">
+    <StackPanel Orientation="Horizontal">
+     <Path Data="M1 1 L13 1 13 15 7 11 1 15 Z" Stroke="#D3C5FF" StrokeThickness="1.25" StrokeLineJoin="Round" VerticalAlignment="Center" />
+     <TextBlock Name="PresetLabel" Text="我的预设" Margin="8,0,0,0" MaxWidth="86" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+   </Button>
+   <UniformGrid Columns="6" Margin="-4,0,-4,0">
+    <Button Name="Preset0" Style="{StaticResource Preset}" AutomationProperties.Name="日常预设" ToolTip="整体遮光 30% · 边缘加深 20%"><StackPanel Orientation="Horizontal"><Ellipse Width="11" Height="11" Fill="#AAA2BE" Stroke="#72FFFFFF"/><TextBlock Margin="7,0,0,0" Text="日常"/></StackPanel></Button>
+    <Button Name="Preset1" Style="{StaticResource Preset}" AutomationProperties.Name="攻略预设" ToolTip="整体遮光 50% · 边缘加深 35%"><StackPanel Orientation="Horizontal"><Ellipse Width="11" Height="11" Fill="#7E7792" Stroke="#72FFFFFF"/><TextBlock Margin="7,0,0,0" Text="攻略"/></StackPanel></Button>
+    <Button Name="Preset2" Style="{StaticResource Preset}" AutomationProperties.Name="沉浸预设" ToolTip="整体遮光 65% · 边缘加深 60%"><StackPanel Orientation="Horizontal"><Ellipse Width="11" Height="11" Fill="#425785" Stroke="#72FFFFFF"/><TextBlock Margin="7,0,0,0" Text="沉浸"/></StackPanel></Button>
+    <Button Name="Preset3" Style="{StaticResource Preset}" AutomationProperties.Name="影院预设" ToolTip="整体遮光 80% · 边缘加深 75%"><StackPanel Orientation="Horizontal"><Ellipse Width="11" Height="11" Fill="#885337" Stroke="#72FFFFFF"/><TextBlock Margin="7,0,0,0" Text="影院"/></StackPanel></Button>
+    <Button Name="Preset4" Style="{StaticResource Preset}" AutomationProperties.Name="恐怖预设" ToolTip="整体遮光 90% · 边缘加深 90%"><StackPanel Orientation="Horizontal"><Ellipse Width="11" Height="11" Fill="#302C37" Stroke="#72FFFFFF"/><TextBlock Margin="7,0,0,0" Text="恐怖"/></StackPanel></Button>
+    <Button Name="Preset5" Style="{StaticResource Preset}" AutomationProperties.Name="纯黑预设" ToolTip="整体遮光 95% · 边缘加深 100%"><StackPanel Orientation="Horizontal"><Ellipse Width="11" Height="11" Fill="#030306" Stroke="#72FFFFFF"/><TextBlock Margin="7,0,0,0" Text="纯黑"/></StackPanel></Button>
+   </UniformGrid>
+ </DockPanel>
+ <Border Style="{StaticResource Card}" Padding="0">
+  <StackPanel>
+   <Border BorderBrush="{StaticResource Stroke}" BorderThickness="0,0,0,1" Height="49" Padding="6,0,13,0">
+    <DockPanel>
+     <Button DockPanel.Dock="Right" Name="ResetEffect" Style="{StaticResource Simple}" Content="恢复默认" ToolTip="恢复默认遮光、氛围色、鼠标唤醒和渐变，不删除已保存的预设" VerticalAlignment="Center"/>
+     <StackPanel Orientation="Horizontal">
+      <RadioButton Name="Basic" GroupName="Tools" Style="{StaticResource Tab}" Content="基础调节"/>
+      <RadioButton Name="Advanced" GroupName="Tools" Style="{StaticResource Tab}" Content="高级暗角"/>
+      <RadioButton Name="Pointer" GroupName="Tools" Style="{StaticResource Tab}" Content="鼠标唤醒"/>
+      <RadioButton Name="Motion" GroupName="Tools" Style="{StaticResource Tab}" Content="渐变动画"/>
+     </StackPanel>
+    </DockPanel>
+   </Border>
+   <Grid Margin="22,16,22,14" MinHeight="181">
+    <Grid Name="BasicPanel">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="1.45*"/><ColumnDefinition Width="39"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <StackPanel>
+      <TextBlock Style="{StaticResource Title}" Text="遮光方式"/>
+    <UniformGrid Columns="3" Margin="-4,10,-4,0">
     <RadioButton Name="Flat" GroupName="Shape" AutomationProperties.Name="均匀调暗" Margin="4,0"><StackPanel Orientation="Horizontal"><Rectangle Width="20" Height="14" RadiusX="3" RadiusY="3" Fill="#8F89A8" Stroke="#E0DAFF"/><TextBlock Text="均匀调暗" Margin="8,0,0,0"/></StackPanel></RadioButton>
     <RadioButton Name="Radial" GroupName="Shape" AutomationProperties.Name="四周暗角" Margin="4,0"><StackPanel Orientation="Horizontal"><Rectangle Width="20" Height="14" RadiusX="3" RadiusY="3" Stroke="#E0DAFF"><Rectangle.Fill><RadialGradientBrush><GradientStop Color="#E3D7FF" Offset="0"/><GradientStop Color="#352F47" Offset="1"/></RadialGradientBrush></Rectangle.Fill></Rectangle><TextBlock Text="四周暗角" Margin="8,0,0,0"/></StackPanel></RadioButton>
     <RadioButton Name="Seam" GroupName="Shape" AutomationProperties.Name="单侧渐变" Margin="4,0"><StackPanel Orientation="Horizontal"><Rectangle Width="20" Height="14" RadiusX="3" RadiusY="3" Stroke="#E0DAFF"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#241A39" Offset="0"/><GradientStop Color="#E0D7FF" Offset="1"/></LinearGradientBrush></Rectangle.Fill></Rectangle><TextBlock Text="单侧渐变" Margin="8,0,0,0"/></StackPanel></RadioButton>
     </UniformGrid>
-    <StackPanel Name="ShadeRow" Margin="0,16,0,0"><Grid><TextBlock Text="整体遮光"/><TextBlock Name="ShadeValue" Style="{StaticResource Value}"/></Grid><Slider Margin="0,4,0,0" Name="Shade" AutomationProperties.Name="整体遮光" Maximum="95" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
-    <StackPanel Name="ExtraRow" Margin="0,12,0,0"><Grid><TextBlock Text="边缘加深"/><TextBlock Name="ExtraValue" Style="{StaticResource Value}"/></Grid><Slider Margin="0,4,0,0" Name="Extra" AutomationProperties.Name="边缘加深" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
-    <TextBlock Name="ShapeHint" Margin="0,5,0,0" Style="{StaticResource Hint}"/>
-   </StackPanel>
-  </Border>
-  <Border Grid.Column="2" Style="{StaticResource Card}">
-   <StackPanel>
-     <Grid Height="26"><TextBlock Style="{StaticResource Title}" Text="氛围色"/><TextBlock Style="{StaticResource Value}" Name="TintLabel"/></Grid>
-     <UniformGrid Columns="5" Margin="-5,15,-5,0">
+      <StackPanel Name="ShadeRow" Margin="0,15,0,0"><Grid><TextBlock Text="整体遮光"/><TextBlock Name="ShadeValue" Style="{StaticResource Value}"/></Grid><Slider Name="Shade" Margin="0,3,0,0" AutomationProperties.Name="整体遮光" Minimum="0" Maximum="95" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+      <TextBlock Name="ShapeHint" Margin="0,7,0,0" Style="{StaticResource Hint}"/>
+     </StackPanel>
+     <Border Grid.Column="1" Height="158" VerticalAlignment="Top" Margin="0,5" HorizontalAlignment="Center" Width="1" Background="{StaticResource Stroke}"/>
+     <StackPanel Grid.Column="2">
+      <Grid><TextBlock Style="{StaticResource Title}" Text="氛围色"/><TextBlock Style="{StaticResource Value}" Name="TintLabel"/></Grid>
+     <UniformGrid Columns="5" Margin="-5,12,-5,3">
        <RadioButton Name="Tintink" GroupName="Tint" Style="{StaticResource Swatch}" Background="#070709" ToolTip="中性黑" AutomationProperties.Name="中性黑"/><RadioButton Name="Tintblue" GroupName="Tint" Style="{StaticResource Swatch}" Background="#294978" ToolTip="深海蓝" AutomationProperties.Name="深海蓝"/><RadioButton Name="Tintiris" GroupName="Tint" Style="{StaticResource Swatch}" Background="#634989" ToolTip="暮光紫" AutomationProperties.Name="暮光紫"/><RadioButton Name="Tintamber" GroupName="Tint" Style="{StaticResource Swatch}" Background="#93532E" ToolTip="琥珀暖" AutomationProperties.Name="琥珀暖"/><RadioButton Name="Tintpine" GroupName="Tint" Style="{StaticResource Swatch}" Background="#206263" ToolTip="松石青" AutomationProperties.Name="松石青"/>
      </UniformGrid>
-     <Border Height="1" Background="{StaticResource Stroke}" Margin="0,18"/>
-     <CheckBox Name="Wake" Content="鼠标移入时恢复"/>
-     <TextBlock Style="{StaticResource Hint}" Margin="0,5,0,0" Name="WakeHint"/>
-     <StackPanel Name="FadeRow" Margin="0,18,0,0"><Grid><TextBlock Text="渐变时长"/><TextBlock Name="FadeValue" Style="{StaticResource Value}"/></Grid><Slider Margin="0,4,0,0" Name="Fade" AutomationProperties.Name="渐变时长" Maximum="1500" TickFrequency="20" SmallChange="20" LargeChange="100"/></StackPanel>
-   </StackPanel>
-  </Border>
- </Grid>
+      <StackPanel Name="ExtraRow" Margin="0,15,0,0"><Grid><TextBlock Text="边缘加深"/><TextBlock Name="ExtraValue" Style="{StaticResource Value}"/></Grid><Slider Name="Extra" Margin="0,3,0,0" AutomationProperties.Name="边缘加深" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+      <TextBlock Name="ExtraHint" Margin="0,7,0,0" Style="{StaticResource Hint}"/>
+     </StackPanel>
+    </Grid>
+    <StackPanel Name="AdvancedPanel" Visibility="Collapsed">
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <UniformGrid Name="DetailChoices" Columns="2" Margin="-4,0">
+      <RadioButton Name="DetailRadial" GroupName="Detail" Content="四周暗角" Style="{StaticResource CompactChoice}"/>
+      <RadioButton Name="DetailSeam" GroupName="Detail" Content="单侧渐变" Style="{StaticResource CompactChoice}"/>
+     </UniformGrid>
+      <DockPanel Grid.Column="1" Margin="35,0,0,0">
+       <TextBlock Name="GeometryNote" Margin="0,0,13,0" Style="{StaticResource Hint}"/>
+       <Grid>
+        <UniformGrid Name="GeometryChoices" Columns="3" Margin="-4,0">
+      <RadioButton Name="Ellipse" GroupName="Geometry" Content="椭圆" Style="{StaticResource CompactChoice}"/>
+      <RadioButton Name="Circle" GroupName="Geometry" Content="圆形" Style="{StaticResource CompactChoice}"/>
+      <RadioButton Name="Rect" GroupName="Geometry" Content="圆角矩形" Style="{StaticResource CompactChoice}"/>
+     </UniformGrid>
+        <UniformGrid Name="EdgeChoices" Columns="5" Margin="-4,0" Visibility="Collapsed">
+      <RadioButton Name="EdgeAuto" GroupName="Edge" Content="自动" Style="{StaticResource CompactChoice}"/>
+      <RadioButton Name="EdgeLeft" GroupName="Edge" Content="左" Style="{StaticResource CompactChoice}"/>
+      <RadioButton Name="EdgeTop" GroupName="Edge" Content="上" Style="{StaticResource CompactChoice}"/>
+      <RadioButton Name="EdgeRight" GroupName="Edge" Content="右" Style="{StaticResource CompactChoice}"/>
+      <RadioButton Name="EdgeBottom" GroupName="Edge" Content="下" Style="{StaticResource CompactChoice}"/>
+     </UniformGrid>
+       </Grid>
+      </DockPanel>
+     </Grid>
+     <Grid Name="AdvancedValues" Margin="-10,16,-10,0">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Name="CentersWidth"/></Grid.ColumnDefinitions>
+      <UniformGrid Columns="2">
+       <StackPanel Name="RangeRow" Margin="10,0"><Grid><TextBlock Name="RangeTitle" Text="亮区范围"/><TextBlock Name="RangeValue" Style="{StaticResource Value}"/></Grid><Slider Name="Range" Margin="0,3,0,0" AutomationProperties.Name="亮区范围" Minimum="30" Maximum="150" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+       <StackPanel Name="SoftnessRow" Margin="10,0"><Grid><TextBlock Text="边缘柔和度"/><TextBlock Name="SoftnessValue" Style="{StaticResource Value}"/></Grid><Slider Name="Softness" Margin="0,3,0,0" AutomationProperties.Name="边缘柔和度" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+      </UniformGrid>
+      <UniformGrid Name="CenterControls" Grid.Column="1" Columns="2">
+       <StackPanel Name="CenterXRow" Margin="10,0"><Grid><TextBlock Text="水平中心"/><TextBlock Name="CenterXValue" Style="{StaticResource Value}"/></Grid><Slider Name="CenterX" Margin="0,3,0,0" AutomationProperties.Name="水平中心" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+       <StackPanel Name="CenterYRow" Margin="10,0"><Grid><TextBlock Text="垂直中心"/><TextBlock Name="CenterYValue" Style="{StaticResource Value}"/></Grid><Slider Name="CenterY" Margin="0,3,0,0" AutomationProperties.Name="垂直中心" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+      </UniformGrid>
+     </Grid>
+     <UniformGrid Name="EdgeControls" Columns="4" Margin="-10,12,-10,0">
+      <StackPanel Name="LeftRow" Margin="10,0"><Grid><TextBlock Text="左侧强度"/><TextBlock Name="LeftValue" Style="{StaticResource Value}"/></Grid><Slider Name="Left" Margin="0,3,0,0" AutomationProperties.Name="左侧强度" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+      <StackPanel Name="TopRow" Margin="10,0"><Grid><TextBlock Text="上方强度"/><TextBlock Name="TopValue" Style="{StaticResource Value}"/></Grid><Slider Name="Top" Margin="0,3,0,0" AutomationProperties.Name="上方强度" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+      <StackPanel Name="RightRow" Margin="10,0"><Grid><TextBlock Text="右侧强度"/><TextBlock Name="RightValue" Style="{StaticResource Value}"/></Grid><Slider Name="Right" Margin="0,3,0,0" AutomationProperties.Name="右侧强度" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+      <StackPanel Name="BottomRow" Margin="10,0"><Grid><TextBlock Text="下方强度"/><TextBlock Name="BottomValue" Style="{StaticResource Value}"/></Grid><Slider Name="Bottom" Margin="0,3,0,0" AutomationProperties.Name="下方强度" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+     </UniformGrid>
+     <TextBlock Name="AdvancedHint" Style="{StaticResource Hint}" Margin="0,11,0,0" LineHeight="19"/>
+    </StackPanel>
+    <Grid Name="PointerPanel" Visibility="Collapsed">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <StackPanel>
+      <TextBlock Style="{StaticResource Title}" Text="鼠标移入副屏时"/>
+      <UniformGrid Name="WakeChoices" Columns="3" Margin="-4,10,-4,0">
+      <RadioButton Name="WakeOff" GroupName="Wake" Content="保持调暗" Style="{StaticResource CompactChoice}"/>
+      <RadioButton Name="Whole" GroupName="Wake" Content="整屏恢复" Style="{StaticResource CompactChoice}"/>
+      <RadioButton Name="Spot" GroupName="Wake" Content="聚光灯" Style="{StaticResource CompactChoice}"/>
+     </UniformGrid>
+      <TextBlock Name="WakeHint" Margin="0,11,0,0" Height="38" Style="{StaticResource Hint}" LineHeight="19"/>
+      <StackPanel Name="WakeDelayRow" Margin="0,9,0,0"><Grid><TextBlock Text="移出后重新调暗"/><TextBlock Name="WakeDelayValue" Style="{StaticResource Value}"/></Grid><Slider Name="WakeDelay" Margin="0,3,0,0" AutomationProperties.Name="移出后重新调暗" Minimum="0" Maximum="5000" TickFrequency="100" SmallChange="100" LargeChange="500"/></StackPanel>
+     </StackPanel>
+     <Border Grid.Column="1" Width="1" Margin="0,4" Background="{StaticResource Stroke}"/>
+     <StackPanel Grid.Column="2" Name="SpotControls" ToolTip="选择「聚光灯」后，可在上方副屏示例中移动鼠标试用" ToolTipService.ShowOnDisabled="True">
+      <StackPanel Name="RadiusRow" Margin="0"><Grid><TextBlock Text="光圈半径"/><TextBlock Name="RadiusValue" Style="{StaticResource Value}"/></Grid><Slider Name="Radius" Margin="0,3,0,0" AutomationProperties.Name="光圈半径" Minimum="60" Maximum="500" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+      <StackPanel Name="FeatherRow" Margin="0,12,0,0"><Grid><TextBlock Text="边缘羽化"/><TextBlock Name="FeatherValue" Style="{StaticResource Value}"/></Grid><Slider Name="Feather" Margin="0,3,0,0" AutomationProperties.Name="边缘羽化" Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+      <StackPanel Name="FollowRow" Margin="0,12,0,0"><Grid><TextBlock Text="跟随速度"/><TextBlock Name="FollowValue" Style="{StaticResource Value}"/></Grid><Slider Name="Follow" Margin="0,3,0,0" AutomationProperties.Name="跟随速度" Minimum="1" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="5"/></StackPanel>
+     </StackPanel>
+    </Grid>
+    <Grid Name="MotionPanel" Visibility="Collapsed">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <StackPanel>
+      <TextBlock Style="{StaticResource Title}" Text="分段时长"/>
+      <StackPanel Name="FadeRow" Margin="0,18,0,0"><Grid><TextBlock Text="逐渐调暗"/><TextBlock Name="FadeValue" Style="{StaticResource Value}"/></Grid><Slider Name="Fade" Margin="0,3,0,0" AutomationProperties.Name="逐渐调暗" Minimum="0" Maximum="1500" TickFrequency="20" SmallChange="20" LargeChange="100"/></StackPanel>
+      <StackPanel Name="LightMsRow" Margin="0,19,0,0"><Grid><TextBlock Text="恢复亮度"/><TextBlock Name="LightMsValue" Style="{StaticResource Value}"/></Grid><Slider Name="LightMs" Margin="0,3,0,0" AutomationProperties.Name="恢复亮度" Minimum="0" Maximum="1500" TickFrequency="20" SmallChange="20" LargeChange="100"/></StackPanel>
+     </StackPanel>
+     <Border Grid.Column="1" Width="1" Margin="0,4" Background="{StaticResource Stroke}"/>
+     <StackPanel Grid.Column="2">
+      <TextBlock Style="{StaticResource Title}" Text="渐变曲线"/>
+      <UniformGrid Name="CurveChoices" Columns="3" Margin="-4,12,-4,0">
+      <RadioButton Name="Linear" GroupName="Curve" AutomationProperties.Name="匀速" Style="{StaticResource CompactChoice}"><StackPanel Orientation="Horizontal"><Path Data="M1 15L25 1" Stroke="#B9A6FF" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/><TextBlock Margin="8,0,0,0" Text="匀速"/></StackPanel></RadioButton>
+      <RadioButton Name="Smooth" GroupName="Curve" AutomationProperties.Name="平滑" Style="{StaticResource CompactChoice}"><StackPanel Orientation="Horizontal"><Path Data="M1 15C9 15 17 1 25 1" Stroke="#B9A6FF" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/><TextBlock Margin="8,0,0,0" Text="平滑"/></StackPanel></RadioButton>
+      <RadioButton Name="Sine" GroupName="Curve" AutomationProperties.Name="正弦" Style="{StaticResource CompactChoice}"><StackPanel Orientation="Horizontal"><Path Data="M1 15C12 15 14 1 25 1" Stroke="#B9A6FF" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/><TextBlock Margin="8,0,0,0" Text="正弦"/></StackPanel></RadioButton>
+     </UniformGrid>
+      <TextBlock Name="CurveHint" Margin="0,10,0,15" Style="{StaticResource Hint}"/>
+      <Button Name="Play" Height="36" ToolTip="在上方示例中播放一次回亮与调暗">
+       <StackPanel Orientation="Horizontal"><Path Fill="#C5B6F5" Data="M0 0L10 6 0 12Z" VerticalAlignment="Center"/><TextBlock Text="预览渐变" Margin="9,0,0,0"/></StackPanel>
+      </Button>
+     </StackPanel>
+    </Grid>
+   </Grid>
+  </StackPanel>
+ </Border>
 </StackPanel>
 <StackPanel Name="AutomationPage" Visibility="Collapsed">
  <Border Style="{StaticResource Card}">
@@ -212,7 +324,7 @@
  <TextBlock Name="Notice" HorizontalAlignment="Right" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" MaxWidth="395" Margin="0,0,6,0"/>
 </Grid>
 <Grid Name="Picker" Grid.RowSpan="3" Background="#B4000000" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
- <Border Width="480" MaxHeight="430" Style="{StaticResource Card}" VerticalAlignment="Center" Margin="15">
+ <Border Name="AppDialog" Width="480" MaxHeight="430" Style="{StaticResource Card}" VerticalAlignment="Center" Margin="15">
   <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <TextBlock Style="{StaticResource Title}" Text="选择正在运行的程序"/>
    <TextBlock Style="{StaticResource Hint}" Grid.Row="1" Margin="0,8,0,16">选择游戏本体，仅保存程序文件名。</TextBlock>
@@ -225,6 +337,31 @@
      <Button Name="Accept" Content="添加" Style="{StaticResource Action}" Width="85" Margin="12,0,0,0"/>
    </StackPanel>
   </Grid>
+ </Border>
+ <Border Name="PresetDialog" Width="505" VerticalAlignment="Center" Style="{StaticResource Card}" Visibility="Collapsed" Margin="12">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" MaxHeight="416">
+   <StackPanel>
+    <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource Value}" Name="PresetTotal"/><TextBlock Style="{StaticResource Title}" Text="我的预设"/></DockPanel>
+    <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,15" Text="保存遮光、氛围色、跟随主屏色调、鼠标唤醒和渐变设置。"/>
+    <Grid>
+     <ListBox Name="MyList" Height="170" AutomationProperties.Name="自定义预设"/>
+     <TextBlock Name="NoPresets" Style="{StaticResource Hint}" HorizontalAlignment="Center" IsHitTestVisible="False">还没有自定义预设。在下方输入名称，保存当前效果。</TextBlock>
+    </Grid>
+    <DockPanel Margin="0,15,0,0">
+     <Button DockPanel.Dock="Right" Name="SavePreset" Content="保存当前" Margin="10,0,0,0" MinWidth="92"/>
+     <Grid>
+      <TextBox Name="PresetName" VerticalContentAlignment="Center" AutomationProperties.Name="自定义预设名称" />
+      <TextBlock Name="NameHint" Style="{StaticResource Hint}" Margin="12,0,0,0" IsHitTestVisible="False">输入预设名称</TextBlock>
+     </Grid>
+    </DockPanel>
+    <TextBlock Name="PresetNote" Style="{StaticResource Hint}" Height="38" LineHeight="18" Margin="0,5,0,2" AutomationProperties.LiveSetting="Polite"/>
+    <DockPanel LastChildFill="False">
+     <Button DockPanel.Dock="Right" Name="UsePreset" Content="应用所选" Style="{StaticResource Action}" MinWidth="92" Margin="10,0,0,0"/>
+     <Button DockPanel.Dock="Right" Name="ClosePresets" Content="关闭" Width="80"/>
+     <Button Name="RemovePreset" Style="{StaticResource Simple}" Foreground="#F1A6B6" Content="删除所选"/>
+    </DockPanel>
+   </StackPanel>
+  </ScrollViewer>
  </Border>
 </Grid>
 </Grid>

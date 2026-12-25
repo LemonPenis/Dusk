@@ -24,6 +24,8 @@ namespace Dusk
                 text.AppendFormat("工作集 {0:F1} MiB   句柄 {1}\r\n",process.WorkingSet64/1048576.0,process.HandleCount);
             text.AppendFormat("联动 {0}   遮罩 {1}   遮光 {2}%   边缘 {3}%   鼠标唤醒 {4}   主屏取色 {5}\r\n",
                 p.Trigger,p.Shape,p.Shade,p.Extra,p.Wake,p.MatchGame);
+            text.AppendFormat("唤醒模式 {0}   半径 {1}   羽化 {2}%   跟随 {3}%   形状 {4}   调暗 {5} ms   恢复 {6} ms   曲线 {7}\r\n",
+                p.WakeMode,p.Radius,p.Feather,p.Follow,p.Geometry,p.FadeMs,p.LightMs,p.Curve);
             int index=0;
             foreach(var s in screens){
                 text.AppendFormat("屏幕 {0}   {1}   {2} × {3}   坐标 ({4}, {5})   缩放 {6}   刷新 {7}   高级颜色 {8}   常亮区 {9}\r\n",
@@ -59,6 +61,7 @@ namespace Dusk
     internal sealed partial class Runtime
     {
         void ExportReport(){
+            if(request!=null){view.Notify("请先完成或取消软件更新");return;}
             try{
                 var dialog=new SaveFileDialog{Title="导出本机诊断信息",Filter="文本文件 (*.txt)|*.txt",DefaultExt=".txt",
                     FileName="Dusk-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".txt"};

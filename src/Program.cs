@@ -20,8 +20,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("暮屏 Dusk")]
 [assembly: AssemblyDescription("双屏游戏副屏调暗工具")]
 [assembly: AssemblyProduct("Dusk")]
-[assembly: AssemblyVersion("1.1.1.0")]
-[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace Dusk
@@ -91,7 +91,10 @@ namespace Dusk
         internal Dashboard view { get { if(panel==null)LoadPanel(); return panel; } }
         internal bool PanelLoaded {get{return panel!=null;}}
         internal bool RescueAvailable {get; private set;}
-        internal readonly Window window;
+        internal Window window {get; private set;}
+        readonly Dispatcher dispatcher=Dispatcher.CurrentDispatcher;
+        readonly TrayWindow receiver=new TrayWindow();
+        internal IntPtr MessageHandle {get{return receiver.Handle;}}
         IntPtr hwnd;
         HwndSource source;
         Forms.NotifyIcon tray;
@@ -104,9 +107,31 @@ namespace Dusk
         string lastStatus=null;
         string StartupCommand{get{return "\""+Assembly.GetExecutingAssembly().Location+"\" --tray";}}
 
-        public Runtime(Store config) {
+        readonly Func<Drawing.Point> readCursor;
+        public Runtime(Store config,Func<Drawing.Point> pointer=null) {
+            readCursor=pointer??Desktop.Cursor;
             store=config;
             prefs=store.Load();
+            poll.Tick+=(o,e)=>Pulse();
+            paint.Tick+=(o,e)=>{paint.Stop();Evaluate();};
+            write.Tick+=(o,e)=>Flush();
+            rescan.Tick+=(o,e)=>Refresh();
+        }
+        // A lightweight invisible top-level window receives hotkeys and broadcast
+        // display changes without creating a WPF compositor while in tray mode.
+        sealed class TrayWindow : Forms.NativeWindow
+        {
+            internal Runtime Owner;
+            protected override void WndProc(ref Forms.Message m){
+                if(Owner!=null){
+                    bool handled=false;
+                    m.Result=Owner.Message(m.HWnd,m.Msg,m.WParam,m.LParam,ref handled);
+                    if(handled)return;
+                }
+                base.WndProc(ref m);
+            }
+        }
+        void CreatePanelWindow(){
             Rect work=SystemParameters.WorkArea;
             double width=Math.Max(420,Math.Min(900,work.Width-16)),height=Math.Max(360,Math.Min(690,work.Height-12));
             window=new Window {
@@ -122,17 +147,17 @@ namespace Dusk
             WindowChrome.SetWindowChrome(window,chrome);
             window.Closing+=Closing;
             window.Closed+=(o,e)=>{Dispose();Application.Current.Shutdown();};
-            poll.Tick+=(o,e)=>Pulse();
-            paint.Tick+=(o,e)=>{paint.Stop();Evaluate();};
             window.IsVisibleChanged+=(o,e)=>{if(session.Active)Evaluate();};
             window.LocationChanged+=(o,e)=>{if(window.IsVisible&&session.Active)paint.Start();};
             window.Activated+=(o,e)=>{if(session.Active)Evaluate();};
             window.Deactivated+=(o,e)=>{if(session.Active)Evaluate();};
-            write.Tick+=(o,e)=>Flush();
-            rescan.Tick+=(o,e)=>Refresh();
+            hwnd=new WindowInteropHelper(window).EnsureHandle();
+            source=HwndSource.FromHwnd(hwnd);
+            source.AddHook(Message);
         }
         // A tray-only start doesn't need the XAML views, illustrations or preview bitmaps.
         void LoadPanel(){
+            CreatePanelWindow();
             panel=new Dashboard(prefs);
             window.Foreground=(Brush)Application.Current.FindResource("Ink");
             window.Icon=panel.Get<Image>("Logo").Source;
@@ -153,15 +178,14 @@ namespace Dusk
             Evaluate();
         }
         public void Initialize(bool hidden){
-            hwnd=new WindowInteropHelper(window).EnsureHandle();
-            source=HwndSource.FromHwnd(hwnd);
-            source.AddHook(Message);
+            receiver.CreateHandle(new Forms.CreateParams{Caption="Dusk",ExStyle=0x80,Style=unchecked((int)0x80000000)});
+            receiver.Owner=this;
             SystemEvents.DisplaySettingsChanged+=Topology;
             SystemEvents.SessionSwitch+=SessionChanged;
             SystemEvents.PowerModeChanged+=PowerChanged;
             Application.Current.SessionEnding+=Ending;
             InitTray();
-            RescueAvailable=RegisterHotKey(hwnd,RescueId,0x4007,(uint)Forms.Keys.F9);
+            RescueAvailable=RegisterHotKey(receiver.Handle,RescueId,0x4007,(uint)Forms.Keys.F9);
             SetKey();
             Refresh();
             if(!hidden)Restore();
@@ -237,7 +261,8 @@ namespace Dusk
             if(disposed||quitting)return;
             quitting=true;
             engine.Clear();
-            window.Close();
+            if(window!=null)window.Close();
+            else {Dispose();Application.Current.Shutdown();}
         }
         void Ending(object sender,SessionEndingCancelEventArgs e){
             quitting=true;engine.Clear();Flush();
@@ -281,7 +306,7 @@ namespace Dusk
         }
         bool Bind(string keyName,int slot){
             Forms.Keys key;
-            return Enum.TryParse(keyName,out key) && RegisterHotKey(hwnd,slot,0x4003,(uint)key);
+            return Enum.TryParse(keyName,out key) && RegisterHotKey(receiver.Handle,slot,0x4003,(uint)key);
         }
         void StepKey(int step){
             int i=Array.IndexOf(Preferences.Keys,prefs.Shortcut);
@@ -290,7 +315,7 @@ namespace Dusk
             for(int n=1;n<count;n++){
                 string next=Preferences.Keys[(i+step*n+count)%count];
                 if(next!="Off"&&!Bind(next,slot))continue;
-                if(hotkey)UnregisterHotKey(hwnd,hotkeySlot);
+                if(hotkey)UnregisterHotKey(receiver.Handle,hotkeySlot);
                 hotkeySlot=slot;
                 hotkey=next!="Off";
                 prefs.Shortcut=next;
@@ -342,18 +367,18 @@ namespace Dusk
             if(disposed)return IntPtr.Zero;
             if(message==0x0312 && hotkey && wParam.ToInt32()==hotkeySlot){
                 handled=true;
-                window.Dispatcher.BeginInvoke(new Action(Toggle));
+                dispatcher.BeginInvoke(new Action(Toggle));
             }
             if(message==0x0312 && RescueAvailable && wParam.ToInt32()==RescueId){
                 handled=true;
-                window.Dispatcher.BeginInvoke(DispatcherPriority.Send,new Action(Rescue));
+                dispatcher.BeginInvoke(DispatcherPriority.Send,new Action(Rescue));
             }
-            if(message==0x007E||message==0x02E0) Reconfigure();
+            if((message==0x007E && h==receiver.Handle)||message==0x02E0) Reconfigure();
             return IntPtr.Zero;
         }
         void Post(Action action){
-            if(!window.Dispatcher.HasShutdownStarted)
-                window.Dispatcher.BeginInvoke(new Action(()=>{if(!disposed)action();}));
+            if(!dispatcher.HasShutdownStarted)
+                dispatcher.BeginInvoke(new Action(()=>{if(!disposed)action();}));
         }
         void Topology(object sender,EventArgs args){Post(Reconfigure);}
         void SessionChanged(object sender,SessionSwitchEventArgs args){
@@ -384,7 +409,7 @@ namespace Dusk
             var next=Desktop.Displays();
             if(!SameDisplays(screens,next))session.Reset();
             screens=next;
-            if(window.IsVisible && window.WindowState==WindowState.Normal && MonitorFromWindow(hwnd,0)==IntPtr.Zero)Center();
+            if(window!=null && window.IsVisible && window.WindowState==WindowState.Normal && MonitorFromWindow(hwnd,0)==IntPtr.Zero)Center();
             rebuilding=false;
             if(panel!=null)panel.SetScreens(screens);
             Availability();Evaluate();
@@ -405,11 +430,12 @@ namespace Dusk
                 bool watch=ready && !session.Manual && (prefs.Trigger=="full" || prefs.Trigger=="games"&&prefs.Games.Count>0);
                 WatchFocus(watch);
                 FocusInfo fg=watch?Desktop.Foreground(screens):null;
-                Drawing.Point cursor=prefs.Wake && (watch||session.Active)?Desktop.Cursor():Drawing.Point.Empty;
+                Drawing.Point cursor=prefs.Wake && (watch||session.Active)?readCursor():Drawing.Point.Empty;
                 var targets=session.Step(prefs,screens,fg,cursor,clock.ElapsedMilliseconds);
+                if(prefs.NoShade)targets.Clear();
                 bool editing=false;
                 Drawing.Rectangle r;
-                if(window.IsVisible && window.IsActive && window.WindowState==WindowState.Normal && GetWindowRect(hwnd,out r)){
+                if(window!=null && window.IsVisible && window.IsActive && window.WindowState==WindowState.Normal && GetWindowRect(hwnd,out r)){
                     var center=new Drawing.Point((r.X+r.Width)/2,(r.Y+r.Height)/2);
                     editing=targets.RemoveAll(s=>s.Bounds.Contains(center))>0;
                 }
@@ -419,7 +445,7 @@ namespace Dusk
                     var tint=palette.Sample(screens.Find(s=>s.Primary).Bounds,Preferences.ColorsByName[prefs.Tint]);
                     foreach(var target in targets)target.Tint=tint;
                 }else if(paletteApp!=null){palette.Reset();paletteApp=null;}
-                engine.Apply(targets,prefs.FadeMs);
+                engine.Apply(targets,prefs.FadeMs,prefs.LightMs,prefs.Curve);
                 Schedule(watch,cursor);
                 string state=(session.Active?(session.Manual?"M":"A"):"-")+prefs.Trigger+"/"+screens.Count+"/"+enabled+
                     "/"+targets.Count+"/"+prefs.Games.Count+"/"+engine.LastError+"/"+prefs.Shortcut+"/"+prefs.NoShade+"/"+editing;
@@ -439,8 +465,10 @@ namespace Dusk
             WatchFocus(false);
             engine.Dispose();
             palette.Dispose();
-            if(hotkey)UnregisterHotKey(hwnd,hotkeySlot);
-            if(RescueAvailable)UnregisterHotKey(hwnd,RescueId);
+            if(hotkey)UnregisterHotKey(receiver.Handle,hotkeySlot);
+            if(RescueAvailable)UnregisterHotKey(receiver.Handle,RescueId);
+            receiver.Owner=null;
+            if(receiver.Handle!=IntPtr.Zero)receiver.DestroyHandle();
             if(source!=null&&!source.IsDisposed)source.RemoveHook(Message);
             SystemEvents.DisplaySettingsChanged-=Topology;
             SystemEvents.SessionSwitch-=SessionChanged;

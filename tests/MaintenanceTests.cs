@@ -31,6 +31,17 @@ namespace Dusk
             Check(s.Active,"short alt tab debounce");
             s.Stop();
             Check(s.Step(p,screens,game,cursor,1800).Count==0&&!s.Active,"rescue suppression");
+            Check(Runtime.CursorInterval(true,true)<Runtime.CursorInterval(true,false) &&
+                  Runtime.CursorInterval(true,false)<Runtime.CursorInterval(false,true),"adaptive cadence");
+            p.WakeMode="spot";s.Toggle();
+            var masks=s.Step(p,screens,game,new Point(-100,50),1900);
+            Check(s.TrackingSpot&&masks.Count==1&&masks[0].Spot,"tracking");
+            PointF point;
+            Check(s.Track(screen,new Point(-1,3719),3700,out point)&&point==new PointF(1,1),"portrait move");
+            Check(!s.Track(screen,cursor,4100,out point),"crossing");
+            masks=s.Step(p,screens,game,cursor,4429);
+            Check(masks[0].Spot&&masks[0].Pointer==new PointF(1,1)&&!s.TrackingSpot,"hold final position");
+            Check(!s.Step(p,screens,game,cursor,4430)[0].Spot,"departure timer");
             var path=Path.GetFullPath("build/backup-"+Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(path);
             string file=Path.Combine(path,"Dusk.exe");

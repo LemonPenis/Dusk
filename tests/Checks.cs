@@ -28,6 +28,116 @@ namespace Dusk
             encoder.Frames.Add(BitmapFrame.Create(img));
             using(var output=File.Create(Path.Combine("build",id+".png")))encoder.Save(output);
         }
+        static byte PreviewAlpha(Dashboard d, double x, double y){
+            var mask=(BitmapSource)d.Get<Image>("ShadeImage").Source;
+            var pixel=new byte[4];
+            mask.CopyPixels(new Int32Rect((int)(x*mask.PixelWidth),(int)(y*mask.PixelHeight),1,1),pixel,4,0);
+            return pixel[3];
+        }
+        static void EffectChecks(Dashboard d,Preferences prefs,List<DisplayInfo> screens){
+            Click(d,"Preset2");
+            Verify(prefs.Shade==65 && prefs.Extra==60 && prefs.Tint=="blue" &&
+                d.Get<Slider>("Shade").Value==65 && d.Get<RadioButton>("Tintblue").IsChecked==true,"apply built-in");
+            Capture(d,"built-in");
+            d.Get<RadioButton>("Advanced").IsChecked=true;
+            d.Get<RadioButton>("Rect").IsChecked=true;
+            d.Get<Slider>("Range").Value=81;
+            d.Get<Slider>("Softness").Value=33;
+            d.Get<Slider>("CenterX").Value=71;
+            d.Get<Slider>("CenterY").Value=52;
+            d.Get<Slider>("Left").Value=46;
+            d.Get<Slider>("Right").Value=82;
+            d.Get<Slider>("Top").Value=33;
+            d.Get<Slider>("Bottom").Value=65;
+            Verify(prefs.Geometry=="rect" && prefs.Range==81 && prefs.Softness==33 &&
+                prefs.CenterX==71 && prefs.CenterY==52 && prefs.Left==46 && prefs.Right==82 &&
+                prefs.Top==33 && prefs.Bottom==65 && PreviewAlpha(d,.71,.52)<PreviewAlpha(d,.95,.02),"advanced controls");
+            Capture(d,"advanced");
+            d.Get<RadioButton>("DetailSeam").IsChecked=true;
+            d.Get<RadioButton>("EdgeTop").IsChecked=true;
+            Verify(prefs.Shape=="seam" && prefs.Edge=="top" && d.Get<RadioButton>("Seam").IsChecked==true &&
+                PreviewAlpha(d,.5,0)>PreviewAlpha(d,.5,.98),"edge override");
+            Capture(d,"direction");
+            d.Get<RadioButton>("DetailRadial").IsChecked=true;
+            d.Get<RadioButton>("Pointer").IsChecked=true;
+            d.Get<RadioButton>("WakeOff").IsChecked=true;
+            Verify(!prefs.Wake&&!d.Get<Slider>("Return").IsEnabled&&!d.Get<Slider>("Radius").IsEnabled,"disabled wake");
+            d.Get<RadioButton>("Spot").IsChecked=true;
+            d.Get<Slider>("WakeDelay").Value=700;
+            Verify(prefs.ReturnMs==700 && d.Get<Slider>("Return").Value==700,"sync return");
+            d.Get<Slider>("Return").Value=200;
+            Verify(prefs.ReturnMs==200 && d.Get<Slider>("WakeDelay").Value==200,"sync wake delay");
+            d.Get<Slider>("Radius").Value=275;
+            d.Get<Slider>("Feather").Value=61;
+            d.Get<Slider>("Follow").Value=87;
+            Verify(prefs.Wake && prefs.WakeMode=="spot" && prefs.Radius==275 && prefs.Feather==61 &&
+                prefs.Follow==87 && PreviewAlpha(d,.55,.42)==0 && PreviewAlpha(d,.22,.42)>0,"spotlight preview");
+            Capture(d,"spotlight");
+            var point=new System.Drawing.PointF(.12f,.75f);
+            d.MovePreview(point,240);
+            Verify(PreviewAlpha(d,point.X,point.Y)==0 && PreviewAlpha(d,.55,.42)>0,"incremental movement restores old mask");
+            d.SetScreens(new List<DisplayInfo>{screens[0],new DisplayInfo{Id="portrait",Name="Portrait",Bounds=new System.Drawing.Rectangle(-1080,0,1080,1920)}});
+            Verify(d.Get<Grid>("Guide").Width<d.Get<Grid>("Guide").Height,"portrait preview");
+            Capture(d,"portrait");
+            d.SetScreens(screens);
+            d.Get<RadioButton>("Motion").IsChecked=true;
+            d.Get<Slider>("Fade").Value=1200;
+            d.Get<Slider>("LightMs").Value=240;
+            d.Get<RadioButton>("Sine").IsChecked=true;
+            Verify(prefs.FadeMs==1200 && prefs.LightMs==240 && prefs.Curve=="sine","durations and curve");
+            Click(d,"Play");
+            var sample=d.Get<Image>("ShadeImage");
+            d.Animate(120);Verify(Math.Abs(sample.Opacity-.5)<.001,"lightening");
+            d.Animate(1240);Verify(Math.Abs(sample.Opacity-.5)<.001,"darkening");
+            d.Animate(2000);Verify(sample.Opacity==1,"preview end");
+            Capture(d,"motion");
+            d.Get<Slider>("Fade").Value=0;
+            d.Get<Slider>("LightMs").Value=0;
+            Click(d,"Play");Verify(sample.Opacity==0,"instant light preview");
+            d.Animate(400);Verify(sample.Opacity==1,"instant shade preview");
+            d.Get<Slider>("Fade").Value=1200;
+            d.Get<Slider>("LightMs").Value=240;
+            Click(d,"MyPresets");
+            var name=d.Get<TextBox>("PresetName");
+            var list=d.Get<ListBox>("MyList");
+            name.Text="影院";
+            Verify(!d.Get<Button>("SavePreset").IsEnabled,"prevent built-in overwrite");
+            name.Text="月夜 • 观察地图";
+            Capture(d,"preset-new");
+            Click(d,"SavePreset");
+            Verify(!d.Picking && prefs.HasPreset(name.Text),"save preset");
+            Click(d,"ResetEffect");
+            Verify(prefs.WakeMode=="whole" && prefs.Geometry=="ellipse" && prefs.Left==100 &&
+                prefs.LightMs==360 && d.Get<RadioButton>("Whole").IsChecked==true,"restore defaults");
+            Click(d,"MyPresets");list.SelectedIndex=0;
+            Capture(d,"presets");
+            Click(d,"UsePreset");
+            Verify(!d.Picking && prefs.WakeMode=="spot" && prefs.Geometry=="rect" &&
+                prefs.Left==46 && prefs.LightMs==240 && d.Get<Slider>("LightMs").Value==240 &&
+                d.Get<RadioButton>("Spot").IsChecked==true,"apply custom preset");
+            Click(d,"Preset0");
+            Verify(prefs.WakeMode=="spot" && prefs.LightMs==240 && prefs.Shade==30,"built-ins preserve motion and wake");
+            Click(d,"MyPresets");list.SelectedIndex=0;
+            Click(d,"SavePreset");
+            Verify(d.Picking && prefs.Presets.Single().Shade==65,"confirm overwrite");
+            name.Text="日常";
+            name.Text=(string)list.SelectedItem;
+            Click(d,"SavePreset");
+            Verify(d.Picking,"editing name cancels confirmation");
+            Click(d,"SavePreset");
+            Verify(!d.Picking && prefs.Presets.Single().Shade==30,"overwrite");
+            Click(d,"MyPresets");list.SelectedIndex=0;
+            Click(d,"RemovePreset");
+            Verify(prefs.Presets.Count==1,"confirm removal");
+            Click(d,"Cancel");Click(d,"MyPresets");list.SelectedIndex=0;
+            Click(d,"RemovePreset");
+            Verify(prefs.Presets.Count==1,"close cancels removal");
+            Click(d,"RemovePreset");
+            Verify(prefs.Presets.Count==0 && list.Items.Count==0,"remove custom");
+            Click(d,"ClosePresets");
+            d.Get<RadioButton>("Basic").IsChecked=true;
+            Click(d,"ResetEffect");
+        }
         static void Visuals(){
             var app=new Application();
             var prefs=new Preferences();
@@ -43,6 +153,8 @@ namespace Dusk
             d.State(false,false,true,1,0,null);
             d.DefaultNote("Ctrl + Alt + F9    切换调暗");
             Capture(d,"effects");
+            EffectChecks(d,prefs,screens);
+            d.Get<TextBlock>("Notice").Text="Ctrl + Alt + F9    切换调暗";
             Click(d,"Compare");
             Verify(d.Get<Image>("ShadeImage").Opacity==0,"preview A/B");
             d.Get<RadioButton>("Seam").IsChecked=true;
@@ -66,6 +178,9 @@ namespace Dusk
             Click(d,"RemoveApp");Verify(!prefs.Games.Any(),"remove");
             d.Get<RadioButton>("Options").IsChecked=true;
             Capture(d,"settings");
+            screens[1].Hz=144;screens[1].Scale=150;screens[1].AdvancedColor=true;
+            d.SetScreens(screens);
+            Capture(d,"settings-scaled",780,595);
             var version=System.Reflection.Assembly.GetEntryAssembly().GetName().Version;
             Verify(d.Get<TextBlock>("CurrentVersion").Text=="v"+version.ToString(version.Revision>0?4:3),"update version");
             string request=null;

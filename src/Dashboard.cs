@@ -12,10 +12,12 @@ using System.Windows.Threading;
 
 namespace Dusk
 {
-    internal sealed partial class Dashboard
+    internal sealed class Dashboard
     {
         public readonly Grid Root;
         readonly Preferences prefs;
+        readonly WriteableBitmap mask = new WriteableBitmap(320,180,96,96,PixelFormats.Bgra32,null);
+        readonly byte[] pixels = new byte[320*180*4];
         readonly DispatcherTimer noticeTimer=new DispatcherTimer { Interval=TimeSpan.FromSeconds(4) };
         bool syncing, original, updating;
         string standardNote="设置自动保存到本机";
@@ -55,15 +57,9 @@ namespace Dusk
             var slider=Get<Slider>(id);
             slider.ValueChanged+=(o,e)=>{
                 if(syncing)return;
-                int v=(int)Math.Round(slider.Value);
-                handler(v);
-                if(id=="WakeDelay"||id=="Return"){
-                    syncing=true;
-                    Get<Slider>(id=="Return"?"WakeDelay":"Return").Value=v;
-                    syncing=false;
-                }
+                handler((int)Math.Round(slider.Value));
                 UpdateLabels();
-                if(id!="Start"&&id!="Return"&&id!="WakeDelay") Preview();
+                if(id=="Shade"||id=="Extra") Preview();
                 Changed("slider");
             };
         }
@@ -84,7 +80,7 @@ namespace Dusk
                 var art=(DrawingImage)Read(id+".xaml");
                 art.Freeze();Get<Image>(id+"Art").Source=art;
             }
-            BindEffects();
+            Get<Image>("ShadeImage").Source=mask;
             noticeTimer.Tick+=(o,e)=>{noticeTimer.Stop();Label("Notice",standardNote);};
             foreach(string id in new[]{"Effects","Automation","Options"}) Radio(id,()=>Page(id));
             foreach(string id in new[]{"Minimize","Dismiss","Power","Refresh","Exit","Diagnostics","Backups"}) Click(id,()=>Request(id));
@@ -93,18 +89,35 @@ namespace Dusk
             Click("UpdateButton",()=>Request(updating?"cancelUpdate":"update"));
             Click("ShowDisplays",()=>Get<RadioButton>("Options").IsChecked=true);
             Click("ShowTrigger",()=>Get<RadioButton>("Automation").IsChecked=true);
+            foreach(string id in new[]{"Flat","Radial","Seam"})Radio(id,()=>{
+                prefs.Shape=id.ToLowerInvariant();UpdateLabels();Preview();Changed("paint");
+            });
+            foreach(var key in Preferences.ColorsByName.Keys)Radio("Tint"+key,()=>{
+                prefs.Tint=key;UpdateLabels();Preview();Changed("paint");
+            });
             foreach(string id in new[]{"Manual","Full","Games"})Radio(id,()=>{
                 prefs.Trigger=id.ToLowerInvariant();UpdateLabels();ListApps();Changed("trigger");
             });
+            Meter("Shade",x=>prefs.Shade=x);
+            Meter("Extra",x=>prefs.Extra=x);
+            Meter("Fade",x=>prefs.FadeMs=x);
             Meter("Start",x=>prefs.StartMs=x);
             Meter("Return",x=>prefs.ReturnMs=x);
+            Radio("KeepDim",()=>{prefs.Wake=false;UpdateLabels();Changed("wake");});
+            Radio("Wake",()=>{prefs.Wake=true;UpdateLabels();Changed("wake");});
             Check("MatchGame",b=>{
-                prefs.MatchGame=b;UpdateLabels();Changed("palette");
+                prefs.MatchGame=b;Changed("palette");
                 Notify(b?"自动联动时跟随主屏色调，手动调暗仍用自选色":"已停止主屏取色");
             });
             Check("TrayClose",b=>{prefs.TrayOnClose=b;UpdateLabels();Changed("tray");});
             Check("Startup",b=>Request(b?"startupOn":"startupOff"));
             Click("PrevKey",()=>StepKey(-1));Click("NextKey",()=>StepKey(1));
+            Click("Compare",()=>Compare(!original));
+            Click("ResetEffect",()=>{
+                var d=new Preferences(); prefs.Shape=d.Shape; prefs.Tint=d.Tint;
+                prefs.Shade=d.Shade;prefs.Extra=d.Extra;prefs.FadeMs=d.FadeMs;Sync();
+                Changed("paint"); Notify("已恢复默认遮光、氛围色和渐变时长");
+            });
             Click("Running",()=>OpenPicker(Desktop.Apps()));
             Click("Browse",Browse);
             Click("Accept",Pick);
@@ -121,22 +134,25 @@ namespace Dusk
             Root.PreviewKeyDown+=(o,e)=>{
                 if(e.Key==Key.Escape && Picking){ClosePicker();e.Handled=true;}
                 else if(e.Key==Key.Enter && Picking && appList.IsKeyboardFocusWithin){Pick();e.Handled=true;}
-                else if(e.Key==Key.Enter && Picking && Get<ListBox>("MyList").IsKeyboardFocusWithin){ApplySelected();e.Handled=true;}
             };
             Get<RadioButton>("Effects").IsChecked=true;
             Sync();SetScreens(new List<DisplayInfo>());KeyState(true);State(false,false,false,0,0,null);
         }
         void Page(string name) {
-            if(name!="Effects")Compare(false);
             Visible("EffectPage",name=="Effects");Visible("AutomationPage",name=="Automation");
             Visible("OptionsPage",name=="Options");Get<ScrollViewer>("Scroll").ScrollToTop();
         }
         void Sync(){
             syncing=true;
-            SyncEffects();
+            Get<RadioButton>(Upper(prefs.Shape)).IsChecked=true;
+            Get<RadioButton>("Tint"+prefs.Tint).IsChecked=true;
             Get<RadioButton>(Upper(prefs.Trigger)).IsChecked=true;
+            Get<Slider>("Shade").Value=prefs.Shade;
+            Get<Slider>("Extra").Value=prefs.Extra;
+            Get<Slider>("Fade").Value=prefs.FadeMs;
             Get<Slider>("Start").Value=prefs.StartMs;
             Get<Slider>("Return").Value=prefs.ReturnMs;
+            Get<RadioButton>(prefs.Wake?"Wake":"KeepDim").IsChecked=true;
             Get<CheckBox>("MatchGame").IsChecked=prefs.MatchGame;
             Get<CheckBox>("TrayClose").IsChecked=prefs.TrayOnClose;
             syncing=false;
@@ -145,16 +161,39 @@ namespace Dusk
         static string Upper(string s){return Char.ToUpperInvariant(s[0])+s.Substring(1);}
         static string Time(int ms){return ms==0?"立即":ms.ToString()+" ms";}
         void UpdateLabels(){
-            EffectLabels();
-            Label("StartValue",Time(prefs.StartMs));Label("ReturnValue",Time(prefs.ReturnMs));
+            Label("ShadeValue",prefs.Shade+"%");
+            Label("ExtraValue",prefs.Shape=="flat"?"—":prefs.Extra+"%");
+            Label("FadeValue",Time(prefs.FadeMs));Label("StartValue",Time(prefs.StartMs));Label("ReturnValue",Time(prefs.ReturnMs));
+            Get<Slider>("Extra").IsEnabled=prefs.Shape!="flat";
             Get<Slider>("Return").IsEnabled=prefs.Wake;
-            Label("ReturnNote",prefs.Wake?"稍作停留，方便来回查看副屏。":"在「效果调节」中开启鼠标唤醒后可用。");
+            Label("ShapeHint", prefs.Shape=="flat"?"整块副屏均匀变暗，保留原本的明暗层次。":prefs.Shape=="radial"?
+                "四周渐暗，中心保留更多细节，适合看攻略和聊天。":"靠近主屏的一侧更暗，方向随显示器排列自动调整。");
+            Label("TintLabel",Get<RadioButton>("Tint"+prefs.Tint).ToolTip.ToString());
+            Label("WakeHint",prefs.Wake?(prefs.ReturnMs==0?"移出副屏后立即重新调暗。":"移出副屏 "+(prefs.ReturnMs/1000.0).ToString("0.#")+" 秒后重新调暗。"):"鼠标移入副屏时仍然保持遮光。");
+            Label("ReturnNote",prefs.Wake?"稍作停留，方便来回查看副屏。":"请先在「效果调节」选择「整屏恢复」。");
             Get<Button>("Dismiss").ToolTip=prefs.TrayOnClose?"收起到系统托盘":"退出暮屏并恢复亮度";
             Get<Button>("ShowTrigger").Content=prefs.Trigger=="manual"?"手动模式":prefs.Trigger=="full"?"主屏全屏联动":"指定游戏联动";
             Label("TriggerNote",prefs.Trigger=="manual"?"通过主界面的按钮、托盘菜单或快捷键切换调暗。再次切换即可恢复亮度。":
                 prefs.Trigger=="full"?"主屏出现全屏或无边框全屏应用时自动调暗，切出后恢复。可将浏览器和播放器加入排除列表。":
                 "列表中的游戏在主屏获得焦点时自动调暗，切出或退出后恢复。窗口化游戏同样生效。");
         }
+        void Compare(bool clear){
+            original=clear;
+            Get<Image>("ShadeImage").Opacity=clear?0:1;
+            Label("CompareText",clear?"返回调暗预览":"查看原图");
+        }
+        void Preview(){
+            Compare(false);
+            var spec=previewTarget!=null && previewPrimary!=null ? prefs.Mask(previewTarget,previewPrimary)
+                : new OverlaySpec {Shape=prefs.Shape,Shade=prefs.Shade,Extra=prefs.Extra,Edge=previewEdge,Tint=Preferences.ColorsByName[prefs.Tint]};
+            int k=0;
+            for(int y=0;y<180;y++)for(int x=0;x<320;x++){
+                pixels[k++]=spec.Tint.B;pixels[k++]=spec.Tint.G;pixels[k++]=spec.Tint.R;
+                pixels[k++]=(byte)Math.Round(OverlayManager.OpacityAt(spec,x/319.0,y/179.0)*255);
+            }
+            mask.WritePixels(new Int32Rect(0,0,320,180),pixels,320*4,0);
+        }
+
         List<string> Names {get{return prefs.Trigger=="full"?prefs.Excluded:prefs.Games;}}
         void ListApps(){
             bool full=prefs.Trigger=="full";
@@ -192,16 +231,13 @@ namespace Dusk
             }
             Visible("NoApps",apps.Count==0);
             Get<Button>("Accept").IsEnabled=false;
-            Visible("PresetDialog",false);Visible("AppDialog",true);
             Visible("Picker",true);
             Keyboard.Focus(list);
         }
         void ClosePicker(){
             Visible("Picker",false);
             Get<ListBox>("AppList").Items.Clear();
-            bool presets=Get<Border>("PresetDialog").Visibility==Visibility.Visible;
-            Visible("PresetDialog",false);Visible("AppDialog",false);
-            Get<Button>(presets?"MyPresets":"Running").Focus();
+            Get<Button>("Running").Focus();
         }
         void Pick(){
             var item=Get<ListBox>("AppList").SelectedItem as TextBlock;
@@ -250,11 +286,6 @@ namespace Dusk
             previewTarget=screens.Find(prefs.Enabled);
             previewPrimary=screens.Find(s=>s.Primary);
             previewEdge=previewPrimary==null||previewTarget==null?"left":Desktop.NearestEdge(previewPrimary.Bounds,previewTarget.Bounds);
-            var guide=Get<Grid>("Guide");
-            double aspect=previewTarget==null||previewTarget.Bounds.Height<1?16.0/9:
-                Math.Max(0.1,(double)previewTarget.Bounds.Width/previewTarget.Bounds.Height);
-            guide.Width=Math.Min(256,144*aspect);
-            guide.Height=Math.Min(144,256/aspect);
             var scene=Get<StackPanel>("Scene");
             var game=scene.Children.OfType<StackPanel>().First(p=>p.IsAncestorOf(Get<Image>("GameArt")));
             if((scene.Children[0]==game)==(previewEdge=="right")){

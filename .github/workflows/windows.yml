@@ -1,0 +1,50 @@
+name: Windows build and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: "!startsWith(github.ref, 'refs/tags/')"
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build, exercise the desktop and validate the packages
+        shell: pwsh
+        run: ./build.ps1 -Test -Package
+  release:
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    concurrency: production-releases
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and test the tagged source
+        shell: pwsh
+        run: ./build.ps1 -Test -Package
+      - name: Validate the draft and publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./tools/Publish.ps1
+      - name: Test the public updater without credentials
+        shell: pwsh
+        run: |
+          for ($i=1; $i -le 5; $i++) {
+            try { ./tools/VerifyRelease.ps1; break }
+            catch { if ($i -eq 5) { throw }; Start-Sleep -Seconds 12 }
+          }

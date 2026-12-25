@@ -162,6 +162,7 @@ namespace Dusk
         [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr hwnd, int command);
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hwnd, int index);
         [DllImport("user32.dll")] static extern int GetGuiResources(IntPtr process, int flags);
+        [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
         [DllImport("user32.dll")] static extern bool EnumThreadWindows(int thread, EnumCallback callback, IntPtr p);
         [DllImport("kernel32.dll")] static extern int GetCurrentThreadId();
         delegate bool EnumCallback(IntPtr hwnd, IntPtr p);
@@ -247,7 +248,7 @@ namespace Dusk
                 m.Apply(null, 50);
                 Pump(140);
                 Check(FindWindow(m) == IntPtr.Zero, "fade out did not remove window");
-                IntPtr process = Process.GetCurrentProcess().Handle;
+                IntPtr process = GetCurrentProcess();
                 int objects = GetGuiResources(process, 0);
                 for (int i = 0; i < 50; ++i)
                 {

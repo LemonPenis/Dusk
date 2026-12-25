@@ -70,6 +70,8 @@ namespace Dusk
             Verify(d.Get<TextBlock>("CurrentVersion").Text=="v"+version.ToString(version.Revision>0?4:3),"update version");
             string request=null;
             d.Request+=id=>request=id;
+            Click(d,"Diagnostics");Verify(request=="Diagnostics","diagnostics action");
+            Click(d,"Backups");Verify(request=="Backups","backups action");
             Click(d,"UpdateButton");
             Verify(request=="update","one-click update");
             d.UpdateStatus("正在检查更新…",null,true,true);
@@ -123,11 +125,12 @@ namespace Dusk
         public static int Main(){
             try{
                 DesktopTests.Run();
+                MaintenanceTests.Run();
                 ReleaseClientTests.Run();
                 LogicTests.Run();
                 ZoneTests.Run();
                 PaletteTests.Run();
-                if(OverlayTests.Main(new[]{"--native"})!=0) return 1;
+                if(OverlayTests.Main(new[]{"--native","--benchmark"})!=0) return 1;
                 Visuals();
                 Console.WriteLine("All checks passed");
                 return 0;

@@ -83,7 +83,7 @@ namespace Dusk
             Get<Image>("ShadeImage").Source=mask;
             noticeTimer.Tick+=(o,e)=>{noticeTimer.Stop();Label("Notice",standardNote);};
             foreach(string id in new[]{"Effects","Automation","Options"}) Radio(id,()=>Page(id));
-            foreach(string id in new[]{"Minimize","Dismiss","Power","Refresh","Exit"}) Click(id,()=>Request(id));
+            foreach(string id in new[]{"Minimize","Dismiss","Power","Refresh","Exit","Diagnostics","Backups"}) Click(id,()=>Request(id));
             var version=(System.Reflection.Assembly.GetEntryAssembly()??typeof(Dashboard).Assembly).GetName().Version;
             Label("CurrentVersion","v"+version.ToString(version.Revision>0?4:3));
             Click("UpdateButton",()=>Request(updating?"cancelUpdate":"update"));
@@ -250,7 +250,7 @@ namespace Dusk
                 var screen=s;
                 var row=new StackPanel();
                 row.Children.Add(new TextBlock { Text=(++index)+"   "+screen.Name,TextTrimming=TextTrimming.CharacterEllipsis,ToolTip=screen.Name });
-                row.Children.Add(new TextBlock { Text=(screen.Primary?"主屏 · 保持原亮度":"副屏")+"     "+screen.Bounds.Width+" × "+screen.Bounds.Height,
+                row.Children.Add(new TextBlock { Text=(screen.Primary?"主屏 · 保持原亮度":"副屏")+"     "+screen.Bounds.Width+" × "+screen.Bounds.Height+screen.Details,
                     Style=(Style)Root.FindResource("Hint"),Margin=new Thickness(0,4,0,0) });
                 var check=new CheckBox { Content=row, IsChecked=prefs.Enabled(screen),IsEnabled=!screen.Primary,Margin=new Thickness(0,15,0,6) };
                 System.Windows.Automation.AutomationProperties.SetName(check,screen.Name);

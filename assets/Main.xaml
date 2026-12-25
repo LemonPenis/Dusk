@@ -155,8 +155,13 @@
      <TextBlock Name="KeyLabel" HorizontalAlignment="Center" FontFamily="Segoe UI Semibold, Microsoft YaHei UI" Foreground="{StaticResource Accent}"/>
     </DockPanel>
     <TextBlock Style="{StaticResource Hint}" Name="KeyNote" Margin="0,12,0,0"/>
+    <TextBlock Style="{StaticResource Hint}" Name="RescueNote" Text="Ctrl + Alt + Shift + F9    立即恢复所有副屏" Margin="0,7,0,0" Foreground="{StaticResource Accent}"/>
    </StackPanel>
   </Border>
+  <UniformGrid Columns="2" Margin="0,13,0,0">
+   <Button Name="Diagnostics" Content="导出诊断信息" Margin="0,0,6,0" ToolTip="仅保存到本机，不包含屏幕画面、程序名、路径和显示器标识。"/>
+   <Button Name="Backups" Content="管理版本备份" Margin="6,0,0,0" ToolTip="查看可用的程序备份和还原方法。"/>
+  </UniformGrid>
  </StackPanel>
  <StackPanel Grid.Column="2">
   <Border Style="{StaticResource Card}">

@@ -147,6 +147,19 @@ namespace Dusk
             candidateSince=inactiveSince=-1;
             awakeUntil.Clear();
         }
+        internal int NextCheck(Preferences prefs,long now,int fallback)
+        {
+            if(Manual)return fallback;
+            if(candidateSince>=0&&!Automatic&&!suppressed)
+                return (int)Math.Max(1,Math.Min(fallback,candidateSince+prefs.StartMs-now));
+            if(inactiveSince>=0&&(Automatic||suppressed||candidate!=null))
+                return (int)Math.Max(1,Math.Min(fallback,inactiveSince+180-now));
+            return fallback;
+        }
+        internal long WakeDeadline(long now,long fallback){
+            foreach(long value in awakeUntil.Values)if(value>now&&value<fallback)fallback=value;
+            return fallback;
+        }
         public static bool Matches(Preferences prefs,FocusInfo f,DisplayInfo primary)
         {
             if(primary==null || f==null || !f.Valid || f.Id!=primary.Id) return false;
@@ -180,6 +193,7 @@ namespace Dusk
                 }
             }
             if(!Active){awakeUntil.Clear();return result;}
+            if(!prefs.Wake)awakeUntil.Clear();
             foreach(var s in screens) {
                 if(!prefs.Enabled(s) || s.Id==primary.Id || s.Bounds.IntersectsWith(primary.Bounds))continue;
                 if(prefs.Wake) {

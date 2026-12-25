@@ -20,8 +20,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("暮屏 Dusk")]
 [assembly: AssemblyDescription("双屏游戏副屏调暗工具")]
 [assembly: AssemblyProduct("Dusk")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace Dusk
@@ -67,7 +67,7 @@ namespace Dusk
 
     internal sealed partial class Runtime : IDisposable
     {
-        const int HotkeyId=0x1A79;
+        const int HotkeyId=0x1A79, RescueId=0x1A7B;
         const string RunPath=@"Software\Microsoft\Windows\CurrentVersion\Run";
         const string RunName="Dusk.MonitorDimmer";
         [DllImport("user32.dll", SetLastError=true)] static extern bool RegisterHotKey(IntPtr h,int id,uint modifiers,uint key);
@@ -87,7 +87,10 @@ namespace Dusk
         readonly DispatcherTimer rescan=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(400)};
         readonly Stopwatch clock=Stopwatch.StartNew();
         List<DisplayInfo> screens=new List<DisplayInfo>();
-        internal readonly Dashboard view;
+        Dashboard panel;
+        internal Dashboard view { get { if(panel==null)LoadPanel(); return panel; } }
+        internal bool PanelLoaded {get{return panel!=null;}}
+        internal bool RescueAvailable {get; private set;}
         internal readonly Window window;
         IntPtr hwnd;
         HwndSource source;
@@ -104,30 +107,50 @@ namespace Dusk
         public Runtime(Store config) {
             store=config;
             prefs=store.Load();
-            view=new Dashboard(prefs);
             Rect work=SystemParameters.WorkArea;
             double width=Math.Max(420,Math.Min(900,work.Width-16)),height=Math.Max(360,Math.Min(690,work.Height-12));
             window=new Window {
                 Title="暮屏 Dusk", Width=width, Height=height, MinWidth=Math.Min(width,780),MinHeight=Math.Min(height,465),
                 Left=work.Left+Math.Max(0,(work.Width-width)/2), Top=work.Top+Math.Max(0,(work.Height-height)/2),
                 WindowStartupLocation=WindowStartupLocation.Manual, WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.CanMinimize,
-                FontFamily=new FontFamily("Microsoft YaHei UI, Segoe UI"), FontSize=14, Foreground=(Brush)Application.Current.FindResource("Ink"),
-                Icon=view.Get<Image>("Logo").Source, Background=new SolidColorBrush(Color.FromRgb(18,19,26)),Content=view.Root
+                FontFamily=new FontFamily("Microsoft YaHei UI, Segoe UI"), FontSize=14,
+                Background=new SolidColorBrush(Color.FromRgb(18,19,26))
             };
             // Keep the controls visible on compact or highly scaled desktops.
             double scale=Math.Min(1,Math.Min(width/810,Math.Max(.86,height/685)));
-            if(scale<1)view.Root.LayoutTransform=new ScaleTransform(scale,scale);
             var chrome=new WindowChrome{CaptionHeight=61*scale,CornerRadius=new CornerRadius(0),GlassFrameThickness=new Thickness(0),ResizeBorderThickness=new Thickness(0),UseAeroCaptionButtons=false};
             WindowChrome.SetWindowChrome(window,chrome);
-            foreach(var id in new[]{"Tabs","SystemButtons","Picker"})WindowChrome.SetIsHitTestVisibleInChrome(view.Get<FrameworkElement>(id),true);
             window.Closing+=Closing;
             window.Closed+=(o,e)=>{Dispose();Application.Current.Shutdown();};
-            poll.Tick+=(o,e)=>Evaluate();
+            poll.Tick+=(o,e)=>Pulse();
+            paint.Tick+=(o,e)=>{paint.Stop();Evaluate();};
+            window.IsVisibleChanged+=(o,e)=>{if(session.Active)Evaluate();};
+            window.LocationChanged+=(o,e)=>{if(window.IsVisible&&session.Active)paint.Start();};
+            window.Activated+=(o,e)=>{if(session.Active)Evaluate();};
+            window.Deactivated+=(o,e)=>{if(session.Active)Evaluate();};
             write.Tick+=(o,e)=>Flush();
             rescan.Tick+=(o,e)=>Refresh();
+        }
+        // A tray-only start doesn't need the XAML views, illustrations or preview bitmaps.
+        void LoadPanel(){
+            panel=new Dashboard(prefs);
+            window.Foreground=(Brush)Application.Current.FindResource("Ink");
+            window.Icon=panel.Get<Image>("Logo").Source;
+            window.Content=panel.Root;
+            double scale=WindowChrome.GetWindowChrome(window).CaptionHeight/61;
+            if(scale<1)panel.Root.LayoutTransform=new ScaleTransform(scale,scale);
+            foreach(var id in new[]{"Tabs","SystemButtons","Picker"})WindowChrome.SetIsHitTestVisibleInChrome(panel.Get<FrameworkElement>(id),true);
             view.Request+=OnRequest;
             view.ZoneRequested+=PickZone;
             view.Changed+=OnChange;
+            view.SetStartup(StartupEnabled());
+            view.SetScreens(screens);
+            view.KeyState(hotkey||prefs.Shortcut=="Off");
+            view.Get<TextBlock>("RescueNote").Text=RescueAvailable?"Ctrl + Alt + Shift + F9    立即恢复所有副屏":"紧急键被占用，请使用托盘菜单恢复亮度。";
+            Note();
+            if(store.Warning!=null)view.Notify(store.Warning);
+            lastStatus=null;
+            Evaluate();
         }
         public void Initialize(bool hidden){
             hwnd=new WindowInteropHelper(window).EnsureHandle();
@@ -138,10 +161,9 @@ namespace Dusk
             SystemEvents.PowerModeChanged+=PowerChanged;
             Application.Current.SessionEnding+=Ending;
             InitTray();
+            RescueAvailable=RegisterHotKey(hwnd,RescueId,0x4007,(uint)Forms.Keys.F9);
             SetKey();
             Refresh();
-            view.SetStartup(StartupEnabled());
-            if(store.Warning!=null)view.Notify(store.Warning);
             if(!hidden)Restore();
         }
         void InitTray(){
@@ -153,6 +175,7 @@ namespace Dusk
             });
             var menu=new Forms.ContextMenu(new[]{
                 new Forms.MenuItem("打开暮屏",delegate{Restore();}){DefaultItem=true},command,
+                new Forms.MenuItem("紧急恢复所有副屏",delegate{Rescue();}),
                 new Forms.MenuItem("-"),new Forms.MenuItem("恢复亮度并退出",delegate{Quit();})
             });
             menu.Popup+=delegate{
@@ -166,6 +189,7 @@ namespace Dusk
         }
         internal void Restore(){
             if(disposed||quitting||picking)return;
+            if(panel==null)LoadPanel();
             if(window.WindowState==WindowState.Minimized)window.WindowState=WindowState.Normal;
             if(MonitorFromWindow(hwnd,0)==IntPtr.Zero)Center();
             if(!window.IsVisible)window.Show();
@@ -202,7 +226,7 @@ namespace Dusk
         void Closing(object sender,CancelEventArgs e){
             if(quitting||!prefs.TrayOnClose||tray==null)return;
             e.Cancel=true;
-            if(view.Picking)view.Get<Button>("Cancel").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if(panel!=null&&panel.Picking)view.Get<Button>("Cancel").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             window.Hide();
             if(!notified){
                 notified=true;
@@ -221,6 +245,8 @@ namespace Dusk
         void OnRequest(string id){
             switch(id){
                 case "update":Update();break;
+                case "Diagnostics":ExportReport();break;
+                case "Backups":ShowBackups();break;
                 case "cancelUpdate":CancelUpdate();break;
                 case "Dismiss":window.Close();break;
                 case "Minimize":window.WindowState=WindowState.Minimized;break;
@@ -241,15 +267,16 @@ namespace Dusk
             dirty=true;
             write.Stop();write.Start();
             // Coalesce slider drags. Preview updates immediately, real masks refresh on the next tick.
-            if(id!="slider")Evaluate();
+            if(id=="slider")paint.Start();else Evaluate();
         }
         void Flush(){
             write.Stop();
             if(!dirty)return;
             if(store.Save(prefs)){dirty=false;Note();}
-            else view.DefaultNote(store.Warning);
+            else if(panel!=null)panel.DefaultNote(store.Warning);
         }
         void Note(){
+            if(panel==null)return;
             view.DefaultNote(store.Warning??(hotkey?view.Hotkey+"    切换调暗":prefs.Shortcut=="Off"?"设置自动保存到本机":"快捷键不可用，请在偏好设置中更改"));
         }
         bool Bind(string keyName,int slot){
@@ -276,13 +303,22 @@ namespace Dusk
         }
         void SetKey(){
             hotkey=prefs.Shortcut!="Off"&&Bind(prefs.Shortcut,hotkeySlot);
-            view.KeyState(hotkey||prefs.Shortcut=="Off");
+            if(panel!=null)panel.KeyState(hotkey||prefs.Shortcut=="Off");
             Note();
         }
         void Toggle(){
             if(disposed||!ready||paused||locked||rebuilding||picking)return;
             session.Toggle();
             Evaluate();
+        }
+        internal void Rescue(){
+            if(disposed||quitting)return;
+            session.Stop();
+            engine.Clear();
+            palette.Reset();paletteApp=null;
+            if(picking)ZonePicker.CancelSelection();
+            Evaluate();
+            if(panel!=null)panel.Notify("已立即恢复所有副屏");
         }
         bool StartupEnabled(){
             try{
@@ -308,7 +344,11 @@ namespace Dusk
                 handled=true;
                 window.Dispatcher.BeginInvoke(new Action(Toggle));
             }
-            if(message==0x007E) Reconfigure();
+            if(message==0x0312 && RescueAvailable && wParam.ToInt32()==RescueId){
+                handled=true;
+                window.Dispatcher.BeginInvoke(DispatcherPriority.Send,new Action(Rescue));
+            }
+            if(message==0x007E||message==0x02E0) Reconfigure();
             return IntPtr.Zero;
         }
         void Post(Action action){
@@ -333,6 +373,7 @@ namespace Dusk
         void Reconfigure(){
             if(disposed)return;
             rebuilding=true;
+            WatchFocus(false);
             palette.Reset();paletteApp=null;
             poll.Stop();rescan.Stop();engine.Clear();
             if(!paused&&!locked)rescan.Start();
@@ -345,11 +386,11 @@ namespace Dusk
             screens=next;
             if(window.IsVisible && window.WindowState==WindowState.Normal && MonitorFromWindow(hwnd,0)==IntPtr.Zero)Center();
             rebuilding=false;
-            view.SetScreens(screens);
+            if(panel!=null)panel.SetScreens(screens);
             Availability();Evaluate();
         }
         internal static bool SameDisplays(List<DisplayInfo> a,List<DisplayInfo> b){
-            return a.Count==b.Count && a.All(s=>b.Exists(t=>s.Id==t.Id && s.Primary==t.Primary));
+            return a.Count==b.Count && a.All(s=>b.Exists(t=>s.Id==t.Id && s.Primary==t.Primary && s.Bounds==t.Bounds));
         }
         void Availability(){
             enabled=screens.Count(s=>prefs.Enabled(s));
@@ -362,6 +403,7 @@ namespace Dusk
             cycle=true;
             try{
                 bool watch=ready && !session.Manual && (prefs.Trigger=="full" || prefs.Trigger=="games"&&prefs.Games.Count>0);
+                WatchFocus(watch);
                 FocusInfo fg=watch?Desktop.Foreground(screens):null;
                 Drawing.Point cursor=prefs.Wake && (watch||session.Active)?Desktop.Cursor():Drawing.Point.Empty;
                 var targets=session.Step(prefs,screens,fg,cursor,clock.ElapsedMilliseconds);
@@ -378,15 +420,12 @@ namespace Dusk
                     foreach(var target in targets)target.Tint=tint;
                 }else if(paletteApp!=null){palette.Reset();paletteApp=null;}
                 engine.Apply(targets,prefs.FadeMs);
-                // Keep manual standby completely idle. Throttle stationary masks if hover is disabled.
-                int period=session.Active&&prefs.Wake?100:watch?170:450;
-                if(poll.Interval.TotalMilliseconds!=period)poll.Interval=TimeSpan.FromMilliseconds(period);
-                poll.IsEnabled=ready&&(watch||session.Active);
+                Schedule(watch,cursor);
                 string state=(session.Active?(session.Manual?"M":"A"):"-")+prefs.Trigger+"/"+screens.Count+"/"+enabled+
                     "/"+targets.Count+"/"+prefs.Games.Count+"/"+engine.LastError+"/"+prefs.Shortcut+"/"+prefs.NoShade+"/"+editing;
                 if(lastStatus!=state){
                     lastStatus=state;
-                    view.State(session.Active,session.Manual,screens.Count>1,enabled,targets.Count,engine.LastError,editing);
+                    if(panel!=null)panel.State(session.Active,session.Manual,screens.Count>1,enabled,targets.Count,engine.LastError,editing);
                     if(command!=null&&!menuOpen)command.Text=session.Active?"恢复亮度":"立即调暗";
                     if(tray!=null)tray.Text="暮屏 Dusk · "+(session.Active?"调暗已开启":ready?"待命":"等待副屏");
                 }
@@ -396,10 +435,12 @@ namespace Dusk
             if(disposed)return;
             disposed=true;
             CancelUpdate();
-            poll.Stop();write.Stop();rescan.Stop();
+            poll.Stop();write.Stop();rescan.Stop();paint.Stop();
+            WatchFocus(false);
             engine.Dispose();
             palette.Dispose();
             if(hotkey)UnregisterHotKey(hwnd,hotkeySlot);
+            if(RescueAvailable)UnregisterHotKey(hwnd,RescueId);
             if(source!=null&&!source.IsDisposed)source.RemoveHook(Message);
             SystemEvents.DisplaySettingsChanged-=Topology;
             SystemEvents.SessionSwitch-=SessionChanged;

@@ -9,6 +9,10 @@ namespace Dusk
 {
     internal static class ZonePicker
     {
+        static Picker current;
+        internal static void CancelSelection(){
+            if(current!=null&&!current.IsDisposed)current.DialogResult=DialogResult.Cancel;
+        }
         public static RectangleF? Pick(System.Windows.Window owner, DisplayInfo screen)
         {
             if (owner == null || screen == null || screen.Primary || !StillAttached(screen)) return null;
@@ -16,9 +20,12 @@ namespace Dusk
             if (handle == IntPtr.Zero) return null;
             using (var picker = new Picker(screen.Bounds))
             {
-                if (picker.ShowDialog(new Owner(handle)) != DialogResult.OK || !StillAttached(screen))
-                    return null;
-                return picker.Selection;
+                current=picker;
+                try {
+                    if (picker.ShowDialog(new Owner(handle)) != DialogResult.OK || !StillAttached(screen))
+                        return null;
+                    return picker.Selection;
+                }finally{current=null;}
             }
         }
 

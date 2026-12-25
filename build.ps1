@@ -20,6 +20,7 @@ foreach($file in Get-ChildItem -Path 'assets\*.xaml') { $common += "/resource:as
 $common += @(Get-ChildItem -Path 'src\*.cs' | ForEach-Object { $_.FullName })
 if (!$TestOnly) { Invoke-Compiler (@('/target:winexe',"/out:$out\Dusk.exe",'/main:Dusk.Program') + $common) }
 if ($Test -or $TestOnly) {
+    Invoke-Compiler @('/out:build\VerifyUpgrade.exe','tools\VerifyUpgrade.cs')
     Invoke-Compiler (@('/target:exe','/out:build\Checks.exe','/main:Dusk.Checks') + $common + @(Get-ChildItem -Path 'tests\*.cs' | ForEach-Object { $_.FullName }))
     & .\build\Checks.exe
     if ($LASTEXITCODE -ne 0) { throw 'Dusk checks failed' }
@@ -37,9 +38,17 @@ if ($Test -or $TestOnly) {
 }
 if ($Package) {
     if ($TestOnly) { throw 'Use -Test with -Package to create a fresh executable' }
+    $binary = (Resolve-Path -LiteralPath "$out\Dusk.exe").Path
+    $version = [Reflection.AssemblyName]::GetAssemblyName($binary).Version.ToString()
+    $manifest = [xml](Get-Content -LiteralPath 'src\Dusk.manifest' -Raw)
+    if ($version -ne $manifest.assembly.assemblyIdentity.version -or $version -ne [Diagnostics.FileVersionInfo]::GetVersionInfo($binary).FileVersion) {
+        throw 'Assembly, manifest and file versions must match'
+    }
     Copy-Item -LiteralPath 'README.md' -Destination "$out\README.md"
     Compress-Archive -LiteralPath "$out\Dusk.exe","$out\README.md",'docs' -DestinationPath "$out\Dusk-Windows.zip" -Force
-    Compress-Archive -LiteralPath 'src','tests','assets','tools','docs','build.ps1','README.md' -DestinationPath "$out\Dusk-Source.zip" -Force
+    $sources = @('src','tests','assets','tools','docs','build.ps1','README.md')
+    if (Test-Path -LiteralPath '.github') { $sources += '.github' }
+    Compress-Archive -LiteralPath $sources -DestinationPath "$out\Dusk-Source.zip" -Force
     Get-FileHash -LiteralPath "$out\Dusk.exe","$out\Dusk-Windows.zip","$out\Dusk-Source.zip" | ForEach-Object {
         $_.Hash + '  ' + (Split-Path -Leaf $_.Path)
     } | Set-Content -LiteralPath "$out\SHA256SUMS.txt" -Encoding ascii

@@ -11,6 +11,11 @@ namespace Dusk
         public string Id, Name, Device;
         public bool Primary;
         public Rectangle Bounds;
+        public int Scale,Hz;
+        public bool? AdvancedColor;
+        public string Details {
+            get {return (Scale>0?"   "+Scale+"%":"")+(Hz>0?"   "+Hz+" Hz":"")+(AdvancedColor==true?"   高级颜色":"");}
+        }
     }
 
     internal sealed class AppInfo
@@ -54,7 +59,7 @@ namespace Dusk
                 if (!GetMonitorInfoW(monitor, ref info) || info.Bounds.Right <= info.Bounds.Left ||
                     info.Bounds.Bottom <= info.Bounds.Top || String.IsNullOrEmpty(info.Device)) return true;
 
-                TargetName target;
+                MonitorDetails target;
                 names.TryGetValue(info.Device, out target);
                 string id = target.Path, name = target.Name;
                 // Remote sessions and older display drivers may not implement CCD.
@@ -75,8 +80,13 @@ namespace Dusk
                     if (!seen.Add(id)) return true;
                 }
                 if (String.IsNullOrWhiteSpace(name)) name = info.Device.Substring(info.Device.LastIndexOf('\\') + 1);
+                uint dx,dy;
+                int scale=0;
+                try{if(GetDpiForMonitor(monitor,0,out dx,out dy)==0)scale=(int)Math.Round(dx*100.0/96);}
+                catch(DllNotFoundException){}catch(EntryPointNotFoundException){}
                 result.Add(new DisplayInfo {
                     Id = id.ToUpperInvariant(), Name = name.Trim(), Device = info.Device,
+                    Scale=scale, Hz=target.Hz, AdvancedColor=target.Advanced,
                     Primary = (info.Flags & 1) != 0, Bounds = info.Bounds.Rectangle
                 });
                 return true;
@@ -94,9 +104,14 @@ namespace Dusk
 
         // Join each active GDI source (\\.\DISPLAYn) to its monitor interface
         // path. The path survives display renumbering on the same connector.
-        private static Dictionary<string, TargetName> ActiveMonitorNames()
+        private struct MonitorDetails {
+            public string Name,Path;
+            public bool? Advanced;
+            public int Hz;
+        }
+        private static Dictionary<string, MonitorDetails> ActiveMonitorNames()
         {
-            var names = new Dictionary<string, TargetName>(StringComparer.OrdinalIgnoreCase);
+            var names = new Dictionary<string, MonitorDetails>(StringComparer.OrdinalIgnoreCase);
             for (int attempt = 0; attempt < 3; ++attempt)
             {
                 uint count, modes;
@@ -114,7 +129,13 @@ namespace Dusk
                     var target = new TargetName { Type = 2, Size = Marshal.SizeOf(typeof(TargetName)), Key = path.Target };
                     if (DeviceSource(ref source) == 0 && !String.IsNullOrEmpty(source.Device) &&
                         DeviceTarget(ref target) == 0 && !names.ContainsKey(source.Device))
-                        names.Add(source.Device, target);
+                    {
+                        var color=new ColorInfo{Type=9,Size=Marshal.SizeOf(typeof(ColorInfo)),Key=path.Target};
+                        var description=new MonitorDetails{Name=target.Name,Path=target.Path};
+                        if(DeviceColor(ref color)==0)description.Advanced=(color.Flags&2)!=0;
+                        if(path.RateDenominator>0)description.Hz=(int)Math.Round((double)path.RateNumerator/path.RateDenominator);
+                        names.Add(source.Device, description);
+                    }
                 }
                 break;
             }
@@ -334,6 +355,13 @@ namespace Dusk
         private struct DeviceKey { public uint AdapterLow, AdapterHigh, Id; }
 
         [StructLayout(LayoutKind.Sequential)]
+        private struct ColorInfo {
+            public int Type, Size;
+            public DeviceKey Key;
+            public uint Flags,Encoding,Bits;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
         private struct DisplayPath
         {
             public DeviceKey Source;
@@ -386,6 +414,8 @@ namespace Dusk
         [DllImport("user32.dll")] private static extern int QueryDisplayConfig(uint flags, ref uint count, [Out] DisplayPath[] paths, ref uint modeCount, [Out] DisplayMode[] modes, IntPtr topology);
         [DllImport("user32.dll", EntryPoint = "DisplayConfigGetDeviceInfo")] private static extern int DeviceSource(ref SourceName source);
         [DllImport("user32.dll", EntryPoint = "DisplayConfigGetDeviceInfo")] private static extern int DeviceTarget(ref TargetName target);
+        [DllImport("user32.dll", EntryPoint = "DisplayConfigGetDeviceInfo")] private static extern int DeviceColor(ref ColorInfo color);
+        [DllImport("shcore.dll")] private static extern int GetDpiForMonitor(IntPtr monitor,int mode,out uint x,out uint y);
         [DllImport("user32.dll")] private static extern bool GetCursorPos(out Point point);
         [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);

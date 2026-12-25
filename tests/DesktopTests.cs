@@ -23,6 +23,7 @@ namespace Dusk
             CheckLayout("MonitorInfo", 104);
             CheckLayout("DisplayDevice", 840);
             CheckLayout("DisplayPath", 72);
+            CheckLayout("ColorInfo", 32);
             CheckLayout("DisplayMode", 64);
             CheckLayout("SourceName", 84);
             CheckLayout("TargetName", 420);

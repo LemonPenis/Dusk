@@ -42,6 +42,17 @@ namespace Dusk
             Assert(match,"Unexpected mask bounds");return count;
         }
         static void Click(Runtime r,string name){r.view.Get<Button>(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));}
+        static void Measure(string name){
+            using(var process=Process.GetCurrentProcess()){
+                Pump(700);
+                var before=process.TotalProcessorTime;
+                var clock=Stopwatch.StartNew();
+                Pump(6500);
+                process.Refresh();
+                double cpu=(process.TotalProcessorTime-before).TotalSeconds*100/clock.Elapsed.TotalSeconds;
+                Console.WriteLine("{0}, {1:F2}s: {2:F3}% of one logical CPU, {3:F1} MiB working set",name,clock.Elapsed.TotalSeconds,cpu,process.WorkingSet64/1048576.0);
+            }
+        }
         [STAThread] public static int Main(string[] args){
             string path=Path.GetFullPath("build/session-"+Guid.NewGuid().ToString("N")+".xml");
             try{
@@ -51,6 +62,17 @@ namespace Dusk
                 using(var r=new Runtime(store)){
                     r.Initialize(true);
                     Pump(400);
+                    Assert(!r.PanelLoaded&&!r.Polling&&!r.Watching,"manual tray must sleep without a dashboard");
+                    if(args.Contains("--measure")){
+                        Measure("Tray, manual standby");
+                        var area=System.Windows.Forms.SystemInformation.VirtualScreen;
+                        using(var engine=new OverlayManager()){
+                            engine.Apply(new[]{new OverlaySpec{Id="bench",Bounds=new Rectangle(area.Left-2048,area.Top-1300,1920,1080),
+                                Shade=65,Extra=60,Shape="radial",Tint=Color.Black}},0);
+                            Assert(engine.LastError==null,"benchmark window");
+                            Measure("Offscreen static 1080p layer, no cursor checks");
+                        }
+                    }
                     var displays=Desktop.Displays();
                     var target=displays.FirstOrDefault(s=>!s.Primary);
                     Console.WriteLine("Runtime initialized. Detected {0} displays. Hotkey status: {1}",displays.Count,r.view.Get<TextBlock>("KeyNote").Text);
@@ -64,11 +86,12 @@ namespace Dusk
                             Assert(Layers(target.Bounds)==1,"expected one visible secondary layer");
                             Assert(previous==GetForegroundWindow(),"focus changed");
                         }finally{
-                            SendMessage(hwnd,0x312,(IntPtr)0x1A79,IntPtr.Zero);
+                            if(r.RescueAvailable)SendMessage(hwnd,0x312,(IntPtr)0x1A7B,IntPtr.Zero);
+                            else r.Rescue();
                             Pump(250);
                         }
                         Assert(Layers(target.Bounds)==0,"mask restore");
-                        Console.WriteLine("Real secondary window, size {0}x{1}, nonactivation, hotkey handler and removal passed.",target.Bounds.Width,target.Bounds.Height);
+                        Console.WriteLine("Real secondary window, size {0}x{1}{2}, nonactivation, emergency removal passed. Rescue key registered: {3}.",target.Bounds.Width,target.Bounds.Height,target.Details,r.RescueAvailable);
                     }
                     // Test the actual WPF chrome on a window positioned outside the virtual desktop.
                     if(args.Contains("--window")){
@@ -84,6 +107,10 @@ namespace Dusk
                         Click(r,"Dismiss");Pump(80);
                         Assert(!r.window.IsVisible,"close to tray");
                     }
+                    r.view.Get<RadioButton>("Full").IsChecked=true;
+                    if(displays.Count>1)Assert(r.Polling,"auto fallback missing");
+                    r.view.Get<RadioButton>("Manual").IsChecked=true;
+                    Assert(!r.Polling&&!r.Watching,"idle after leaving automatic mode");
                     r.view.Get<Slider>("Shade").Value=37;
                     Click(r,"Exit");
                     Assert(store.Load().Shade==37,"exit flush");
